@@ -143,21 +143,15 @@ final class PublicProfileScreenNode: ASDisplayNode {
         return view
     }()
     
-    private let blurredHeaderImageView: UIVisualEffectView = {
-        // .systemUltraThinMaterialDark — самое тонкое тёмное стекло.
-        // На пёстром/тёмном фото практически сливается с фотографией;
-        // на светлом однотонном (голубой / белый header) даёт лёгкий
-        // scrim для читаемости логотипа и имени, без «стеклянной плашки»
-        // с резкой границей, которую давал .regular.
-        // Mask настраивается в `applyGradientBlurMask` 3-stop gradient'ом
-        // (те же параметры что bottom glass карточек ModelsFeed): top of
-        // view прозрачно, bottom — solid blur, fade ~75% высоты.
-        let effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-        let view = UIVisualEffectView(effect: effect)
-        view.translatesAutoresizingMaskIntoConstraints = false
+    /// Градиент-скрим в нижней части фото шапки — читаемость имени/счётчиков
+    /// (iOS-аналог bottom-gradient шапки в Android ProfileScreen).
+    private let headerScrimView: UIView = {
+        let view = UIView()
         view.isUserInteractionEnabled = false
+        view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
+    private let headerScrimGradient = CAGradientLayer()
 
     private let headerImageView: UIImageView = {
         let iv = UIImageView()
@@ -1186,7 +1180,7 @@ final class PublicProfileScreenNode: ASDisplayNode {
         contentViewStack.frame = CGRect(x: 0, y: 0, width: stackWidth, height: contentHeight)
         scrollView.contentSize = CGSize(width: stackWidth, height: contentHeight)
 
-        applyGradientBlurMask()
+        applyHeaderScrim()
         updateNavBarBlurMask()
         
         if !profileInfoShimmerView.isHidden {
@@ -1545,14 +1539,37 @@ final class PublicProfileScreenNode: ASDisplayNode {
 
     private func setupHeaderImageView() {
         self.view.addSubview(headerImageView)
-        self.view.addSubview(headerSpinner)
 
+        // Фото шапки — в блоке, как в Android (ProfileScreen: кроп под форму
+        // «ширина экрана × половина высоты»), без полноэкранного растяжения:
+        // иначе квадратные фото агентств превращались в гигантский кроп.
         NSLayoutConstraint.activate([
             headerImageView.topAnchor.constraint(equalTo: self.view.topAnchor),
             headerImageView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
             headerImageView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            headerImageView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+            headerImageView.heightAnchor.constraint(equalTo: self.view.heightAnchor, multiplier: 0.5),
+        ])
 
+        // Скрим под именем/счётчиками в нижней части фото.
+        headerScrimGradient.colors = [
+            UIColor.clear.cgColor,
+            UIColor.black.withAlphaComponent(0.4).cgColor
+        ]
+        headerScrimGradient.startPoint = CGPoint(x: 0.5, y: 0.0)
+        headerScrimGradient.endPoint = CGPoint(x: 0.5, y: 1.0)
+        headerScrimView.layer.addSublayer(headerScrimGradient)
+        self.view.addSubview(headerScrimView)
+
+        NSLayoutConstraint.activate([
+            headerScrimView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            headerScrimView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            headerScrimView.bottomAnchor.constraint(equalTo: headerImageView.bottomAnchor),
+            headerScrimView.heightAnchor.constraint(equalToConstant: 260),
+        ])
+
+        self.view.addSubview(headerSpinner)
+
+        NSLayoutConstraint.activate([
             headerSpinner.centerXAnchor.constraint(equalTo: self.view.centerXAnchor),
             headerSpinner.topAnchor.constraint(equalTo: self.view.topAnchor, constant: 200),
             headerSpinner.heightAnchor.constraint(equalToConstant: DivoDesignTokens.Spacing.xl),
@@ -1613,16 +1630,9 @@ final class PublicProfileScreenNode: ASDisplayNode {
         setupUploadOverlay()
     }
 
+    /// Блюр-полоса шапки больше не нужна: фото показывается в блоке со скримом
+    /// (как в Android), поэтому отдельного «moving blur» слоя нет.
     private func setupMovingBlur() {
-        scrollView.insertSubview(blurredHeaderImageView, at: 0)
-
-        NSLayoutConstraint.activate([
-            blurredHeaderImageView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-            blurredHeaderImageView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-
-            blurredHeaderImageView.topAnchor.constraint(equalTo: profileHeaderWrapper.topAnchor, constant: -40),
-            blurredHeaderImageView.bottomAnchor.constraint(equalTo: profileInfoContainer.topAnchor, constant: -20)
-        ])
     }
 
 
@@ -2962,26 +2972,15 @@ final class PublicProfileScreenNode: ASDisplayNode {
         }
     }
 
-    private func applyGradientBlurMask() {
-        let blurHeight = blurredHeaderImageView.bounds.height
-        guard blurHeight > 0 else { return }
+    /// Обновляет фрейм градиента-скрима шапки (вызывается из layout/containerLayoutUpdated).
+    private func applyHeaderScrim() {
+        let bounds = headerScrimView.bounds
+        guard bounds.height > 0 else { return }
 
-        let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = blurredHeaderImageView.bounds
-
-        // Те же параметры что для bottom glass на карточках ModelsFeed
-        // (см. CardCollectionViewCell). Direction совпадает: top of view —
-        // прозрачно (фото читается чисто), bottom — solid blur (плавный
-        // scrim перед bio). Ширина fade ~75% высоты + 25% solid внизу —
-        // tight transition, не «тинт» на всю площадь.
-        gradientLayer.colors = [
-            UIColor.clear.cgColor,
-            UIColor.white.cgColor,
-            UIColor.white.cgColor
-        ]
-        gradientLayer.locations = [0.0, 0.75, 1.0]
-
-        blurredHeaderImageView.layer.mask = gradientLayer
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        headerScrimGradient.frame = bounds
+        CATransaction.commit()
     }
 
     // Настройка SegmentedBar для прилипания
@@ -3583,7 +3582,7 @@ final class PublicProfileScreenNode: ASDisplayNode {
         // над ней плавающую кнопку; в push это равно home indicator (как было).
         floatingAddButtonBottomConstraint.constant = -(layout.intrinsicInsets.bottom + DivoDesignTokens.Spacing.m)
 
-        applyGradientBlurMask()
+        applyHeaderScrim()
         updateNavBarBlurMask()
 
         updateAllCollectionViewHeights(layout: layout)
