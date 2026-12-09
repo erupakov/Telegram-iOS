@@ -1470,7 +1470,8 @@ final class PublicProfileScreenNode: ASDisplayNode {
                 moreButton.showsMenuAsPrimaryAction = true
                 return
             }
-            if modelRole != .agency {
+            // «Найти похожие» — Face Recognition, выключенный фича-флагом из админки.
+            if modelRole != .agency, DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) {
                 children.append(faceScanAction)
             }
             // Жалоба доступна на любом профиле с userId: есть feedId → /feedline/report, иначе → /user/report.

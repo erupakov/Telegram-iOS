@@ -1000,6 +1000,9 @@ public final class PublicProfileScreenController: TelegramBaseController {
     }
 
     private func openFaceScanForCurrentProfile() {
+        // Face Recognition выключен фича-флагом из админки — путь закрыт.
+        guard DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) else { return }
+
         let urls = faceScanPhotoURLs()
         guard !urls.isEmpty else {
             self.controllerNode.showSnackbar(
