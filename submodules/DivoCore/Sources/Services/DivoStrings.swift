@@ -1108,7 +1108,8 @@ public enum DivoStrings {
     public static var parametersTitle: String { L(en: "PARAMETERS", ru: "ПАРАМЕТРЫ", es: "PARÁMETROS", pt: "PARÂMETROS", zh: "参数", fr: "PARAMÈTRES") }
     public static var chooseParametersForApplying: String { L(en: "Choose Parameters for Applying", ru: "Выберите параметры для подачи заявки", es: "Elija parámetros para la solicitud", pt: "Escolha parâmetros para candidatura", zh: "选择申请参数", fr: "Choisir les paramètres de candidature") }
     public static var allMembers: String { L(en: "All Members", ru: "Все участники", es: "Todos los miembros", pt: "Todos os membros", zh: "所有成员", fr: "Tous les membres") }
-    public static var breastCm: String { L(en: "Breast (cm)", ru: "Грудь (см)", es: "Pecho (cm)", pt: "Busto (cm)", zh: "胸围（厘米）", fr: "Poitrine (cm)") }
+    public static var bustCm: String { L(en: "Bust (cm)", ru: "Обхват груди (см)", es: "Busto (cm)", pt: "Busto (cm)", zh: "胸围（厘米）", fr: "Tour de poitrine (cm)") }
+    public static var bustIn: String { L(en: "Bust (in)", ru: "Обхват груди (дюйм)", es: "Busto (in)", pt: "Busto (in)", zh: "胸围（英寸）", fr: "Tour de poitrine (po)") }
     public static var eventSuccessfullyCreated: String { L(en: "Event successfully created!", ru: "Событие успешно создано!", es: "¡Evento creado con éxito!", pt: "Evento criado com sucesso!", zh: "活动创建成功！", fr: "Événement créé avec succès !") }
     public static var eventSuccessfullyUpdated: String { L(en: "Event successfully updated!", ru: "Событие успешно обновлено!", es: "¡Evento actualizado con éxito!", pt: "Evento atualizado com sucesso!", zh: "活动更新成功！", fr: "Événement mis à jour avec succès !") }
     public static var unknownError: String { L(en: "Unknown error", ru: "Неизвестная ошибка", es: "Error desconocido", pt: "Erro desconhecido", zh: "未知错误", fr: "Erreur inconnue") }

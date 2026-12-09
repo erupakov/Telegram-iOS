@@ -313,22 +313,27 @@ public final class EventApplyConfirmationController: TelegramBaseController {
             checkRange(title: DivoMeasuring.title(kind: .height), userValue: userMetric(userApp?.height, .height), range: range, suffix: "", kind: .height)
         }
 
-        // --- 5. Талия (Waist) ---
+        // --- 5. Обхват груди (Bust) ---
+        if let range = eventAttrs?.breastSize {
+            checkRange(title: DivoMeasuring.title(kind: .bust), userValue: userMetric(userApp?.breastSize, .bust), range: range, suffix: "", kind: .bust)
+        }
+
+        // --- 6. Талия (Waist) ---
         if let range = eventAttrs?.waist {
             checkRange(title: DivoMeasuring.title(kind: .waist), userValue: userMetric(userApp?.waist, .waist), range: range, suffix: "", kind: .waist)
         }
         
-        // --- 6. Бедра (Hips) ---
+        // --- 7. Бедра (Hips) ---
         if let range = eventAttrs?.hips {
             checkRange(title: DivoMeasuring.title(kind: .hips), userValue: userMetric(userApp?.hips, .hips), range: range, suffix: "", kind: .hips)
         }
         
-        // --- 7. Размер обуви (Shoe Size) ---
+        // --- 8. Размер обуви (Shoe Size) ---
         if let range = eventAttrs?.shoesSize {
             checkRange(title: DivoMeasuring.title(kind: .shoeSize), userValue: userMetric(userApp?.shoesSize, .shoeSize), range: range, suffix: "", kind: .shoeSize)
         }
         
-        // --- 8. Цвет волос (Hair Color) ---
+        // --- 9. Цвет волос (Hair Color) ---
         checkOptions(
             title: DivoStrings.attrHairColor,
             userValueId: userApp?.hairColor?.id,
@@ -336,7 +341,7 @@ public final class EventApplyConfirmationController: TelegramBaseController {
             userValueTitle: userApp?.hairColor?.title
         )
         
-        // --- 9. Длина волос (Hair Length) ---
+        // --- 10. Длина волос (Hair Length) ---
         checkOptions(
             title: DivoStrings.attrHairLength,
             userValueId: userApp?.hairLength?.id,
@@ -344,7 +349,7 @@ public final class EventApplyConfirmationController: TelegramBaseController {
             userValueTitle: userApp?.hairLength?.title
         )
         
-        // --- 10. Цвет глаз (Eye Color) ---
+        // --- 11. Цвет глаз (Eye Color) ---
         checkOptions(
             title: DivoStrings.eyeColor,
             userValueId: userApp?.eyeColor?.id,
@@ -352,7 +357,7 @@ public final class EventApplyConfirmationController: TelegramBaseController {
             userValueTitle: userApp?.eyeColor?.title
         )
         
-        // --- 11. Цвет кожи (Skin Color) ---
+        // --- 12. Цвет кожи (Skin Color) ---
         checkOptions(
             title: DivoStrings.skinColor,
             userValueId: userApp?.skinColor?.id,

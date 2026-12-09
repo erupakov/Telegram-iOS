@@ -1685,6 +1685,10 @@ final class EventDetailControllerNode: ASDisplayNode {
             items.append(.init(title: DivoMeasuring.title(kind: .height), value: str))
         }
 
+        if let str = measuredRangeString(attributes?.breastSize, .bust) {
+            items.append(.init(title: DivoMeasuring.title(kind: .bust), value: str))
+        }
+
         if let str = measuredRangeString(attributes?.waist, .waist) {
             items.append(.init(title: DivoMeasuring.title(kind: .waist), value: str))
         }
@@ -2047,6 +2051,9 @@ final class EventDetailControllerNode: ASDisplayNode {
         }
         if let str = previewRangeString(data.request.height, .height) {
             attrs.append(.init(title: DivoMeasuring.title(kind: .height), value: str))
+        }
+        if let str = previewRangeString(data.request.breastSize, .bust) {
+            attrs.append(.init(title: DivoMeasuring.title(kind: .bust), value: str))
         }
         if let str = previewRangeString(data.request.waist, .waist) {
             attrs.append(.init(title: DivoMeasuring.title(kind: .waist), value: str))

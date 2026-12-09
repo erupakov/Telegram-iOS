@@ -539,6 +539,7 @@ final class CreateEventNode: ASDisplayNode {
     
     private var selectedAge: ClosedRange<Int>?
     private var selectedHeight: ClosedRange<Double>?
+    private var selectedBust: ClosedRange<Double>?
     private var selectedWaist: ClosedRange<Double>?
     private var selectedHips: ClosedRange<Double>?
     private var selectedShoeSize: ClosedRange<Double>?
@@ -654,6 +655,7 @@ final class CreateEventNode: ASDisplayNode {
         let targetGenderTitle: String?
         let age: ClosedRange<Int>?
         let height: ClosedRange<Double>?
+        let bust: ClosedRange<Double>?
         let waist: ClosedRange<Double>?
         let hips: ClosedRange<Double>?
         let shoeSize: ClosedRange<Double>?
@@ -1334,6 +1336,26 @@ final class CreateEventNode: ASDisplayNode {
                 }
             ),
             AppearanceEditItem(
+                title: DivoMeasuring.title(kind: .bust),
+                getValues: { [weak self] in
+                    guard let range = self?.selectedBust else { return [] }
+                    return DivoMeasuring.rangeString(fromMetric: range.lowerBound, toMetric: range.upperBound, kind: .bust).map { [$0] } ?? []
+                },
+                emptyTitle: DivoStrings.debugAny,
+                onTap: { [weak self] in
+                    self?.showRangeFilter(
+                        title: DivoStrings.bustCm,
+                        kind: .bust,
+                        currentRange: self?.selectedBust,
+                        min: 65,
+                        max: 127,
+                        onUpdate: { newRange in
+                            self?.selectedBust = newRange
+                        }
+                    )
+                }
+            ),
+            AppearanceEditItem(
                 title: DivoMeasuring.title(kind: .waist),
                 getValues: { [weak self] in
                     guard let range = self?.selectedWaist else { return [] }
@@ -1730,6 +1752,7 @@ final class CreateEventNode: ASDisplayNode {
             targetGenderTitle: targetGenderTitle,
             age: selectedAge,
             height: selectedHeight,
+            bust: selectedBust,
             waist: selectedWaist,
             hips: selectedHips,
             shoeSize: selectedShoeSize,
@@ -1953,6 +1976,7 @@ final class CreateEventNode: ASDisplayNode {
 
         applyDefaultRange(range: &selectedAge, defaultRange: 16...70, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedHeight, defaultRange: 140...210, overrideExisting: overrideExisting)
+        applyDefaultRange(range: &selectedBust, defaultRange: 65...127, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedWaist, defaultRange: 50...120, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedHips, defaultRange: 70...140, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedShoeSize, defaultRange: 34...48, overrideExisting: overrideExisting)
@@ -2199,6 +2223,7 @@ final class CreateEventNode: ASDisplayNode {
         let roles = resolvedSelection(whoCanApplyIds, options: roleOptions)
         var ageRange: EventRangeRequest?
         var heightRange: EventRangeRequest?
+        var bustRange: EventRangeRequest?
         var waistRange: EventRangeRequest?
         var hipsRange: EventRangeRequest?
         var shoesRange: EventRangeRequest?
@@ -2212,6 +2237,7 @@ final class CreateEventNode: ASDisplayNode {
         
         ageRange = EventRangeRequest(from: Float(selectedAge?.lowerBound ?? 0), to: Float(selectedAge?.upperBound ?? 0))
         heightRange = EventRangeRequest(from: rangeFloat(selectedHeight?.lowerBound), to: rangeFloat(selectedHeight?.upperBound))
+        bustRange = EventRangeRequest(from: rangeFloat(selectedBust?.lowerBound), to: rangeFloat(selectedBust?.upperBound))
         waistRange = EventRangeRequest(from: rangeFloat(selectedWaist?.lowerBound), to: rangeFloat(selectedWaist?.upperBound))
         hipsRange = EventRangeRequest(from: rangeFloat(selectedHips?.lowerBound), to: rangeFloat(selectedHips?.upperBound))
         shoesRange = EventRangeRequest(from: shoeRangeFloat(selectedShoeSize?.lowerBound), to: shoeRangeFloat(selectedShoeSize?.upperBound))
@@ -2249,7 +2275,7 @@ final class CreateEventNode: ASDisplayNode {
             // Вес убран из UI, но бэк пока требует weight (EventAttributesSaveApiValidator):
             // шлём валидный метрический диапазон, чтобы создание/обновление не падало.
             weight: EventRangeRequest(from: 40, to: 130),
-            breastSize: nil,
+            breastSize: bustRange,
             waist: waistRange,
             hips: hipsRange,
             shoesSize: shoesRange,
@@ -2321,6 +2347,7 @@ final class CreateEventNode: ASDisplayNode {
         let roles = resolvedSelection(whoCanApplyIds, options: roleOptions)
         var ageRange: EventRangeRequest?
         var heightRange: EventRangeRequest?
+        var bustRange: EventRangeRequest?
         var waistRange: EventRangeRequest?
         var hipsRange: EventRangeRequest?
         var shoesRange: EventRangeRequest?
@@ -2335,6 +2362,9 @@ final class CreateEventNode: ASDisplayNode {
         }
         if let selectedHeight = selectedHeight {
             heightRange = EventRangeRequest(from: rangeFloat(selectedHeight.lowerBound), to: rangeFloat(selectedHeight.upperBound))
+        }
+        if let selectedBust = selectedBust {
+            bustRange = EventRangeRequest(from: rangeFloat(selectedBust.lowerBound), to: rangeFloat(selectedBust.upperBound))
         }
         if let selectedWaist = selectedWaist {
             waistRange = EventRangeRequest(from: rangeFloat(selectedWaist.lowerBound), to: rangeFloat(selectedWaist.upperBound))
@@ -2374,7 +2404,7 @@ final class CreateEventNode: ASDisplayNode {
             age: ageRange,
             height: heightRange,
             weight: nil,
-            breastSize: nil,
+            breastSize: bustRange,
             waist: waistRange,
             hips: hipsRange,
             shoesSize: shoesRange,
@@ -2508,6 +2538,7 @@ final class CreateEventNode: ASDisplayNode {
             DivoMeasuring.normalizedMetric(Double(value ?? 0), sourceSystem: attrSystem, kind: kind)
         }
         selectedHeight = normalizedBound(detail.modelAttributes?.height?.from, kind: .height)...normalizedBound(detail.modelAttributes?.height?.to, kind: .height)
+        selectedBust = normalizedBound(detail.modelAttributes?.breastSize?.from, kind: .bust)...normalizedBound(detail.modelAttributes?.breastSize?.to, kind: .bust)
         selectedWaist = normalizedBound(detail.modelAttributes?.waist?.from, kind: .waist)...normalizedBound(detail.modelAttributes?.waist?.to, kind: .waist)
         selectedHips = normalizedBound(detail.modelAttributes?.hips?.from, kind: .hips)...normalizedBound(detail.modelAttributes?.hips?.to, kind: .hips)
         selectedShoeSize = Double(detail.modelAttributes?.shoesSize?.from ?? 0)...Double(detail.modelAttributes?.shoesSize?.to ?? 0)
@@ -2677,6 +2708,7 @@ final class CreateEventNode: ASDisplayNode {
         
         selectedAge = initialSnapshot?.age
         selectedHeight = initialSnapshot?.height
+        selectedBust = initialSnapshot?.bust
         selectedWaist = initialSnapshot?.waist
         selectedHips = initialSnapshot?.hips
         selectedShoeSize = initialSnapshot?.shoeSize
