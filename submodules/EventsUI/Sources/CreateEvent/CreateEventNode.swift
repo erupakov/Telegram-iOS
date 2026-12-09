@@ -436,14 +436,31 @@ final class CreateEventNode: ASDisplayNode {
         return field
     }()
     
-    private let rateIcon: UIImageView = {
-        let imageView = UIImageView()
-        imageView.image = DivoImage.paid
-        imageView.contentMode = .scaleAspectFill
+    // Селектор валюты ставки: символ + шеврон, тап открывает список валют.
+    private let rateCurrencyControl: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+
+    private let rateCurrencyLabel: UILabel = {
+        let label = UILabel()
+        label.font = Font.regular(16)
+        label.textColor = DivoColorPalette.primaryText
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let rateCurrencyChevron: UIImageView = {
+        let imageView = UIImageView(image: DivoImage.chevronDown)
+        imageView.contentMode = .scaleAspectFit
+        imageView.tintColor = DivoColorPalette.primaryText.withAlphaComponent(0.6)
         imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
     }()
-    
+
+    private var rateCurrency: DivoCurrency = .usd
+
     private var rateTime = FilterRowView()
     private var rateTimeId: String?
     private var rateTimeTitle: String = DivoStrings.ratePerHour
@@ -522,7 +539,7 @@ final class CreateEventNode: ASDisplayNode {
     
     private var selectedAge: ClosedRange<Int>?
     private var selectedHeight: ClosedRange<Double>?
-    private var selectedWeight: ClosedRange<Double>?
+    private var selectedBust: ClosedRange<Double>?
     private var selectedWaist: ClosedRange<Double>?
     private var selectedHips: ClosedRange<Double>?
     private var selectedShoeSize: ClosedRange<Double>?
@@ -638,7 +655,7 @@ final class CreateEventNode: ASDisplayNode {
         let targetGenderTitle: String?
         let age: ClosedRange<Int>?
         let height: ClosedRange<Double>?
-        let weight: ClosedRange<Double>?
+        let bust: ClosedRange<Double>?
         let waist: ClosedRange<Double>?
         let hips: ClosedRange<Double>?
         let shoeSize: ClosedRange<Double>?
@@ -656,6 +673,7 @@ final class CreateEventNode: ASDisplayNode {
         let paymentType: Int?
         let paymentFrequency: Int?
         let paymentFrequencyTitle: String?
+        let currency: String?
         let isPublic: Bool?
         let cityId: Int?
         let address: String?
@@ -1200,7 +1218,10 @@ final class CreateEventNode: ASDisplayNode {
         rateTimeRow.distribution = .fillEqually
         
         rateFieldContainer.addSubview(rateTextField)
-        rateFieldContainer.addSubview(rateIcon)
+        rateFieldContainer.addSubview(rateCurrencyControl)
+        rateCurrencyControl.addSubview(rateCurrencyLabel)
+        rateCurrencyControl.addSubview(rateCurrencyChevron)
+        rateCurrencyControl.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(rateCurrencyTapped)))
         
         NSLayoutConstraint.activate([
             rateFieldContainer.heightAnchor.constraint(equalToConstant: 46),
@@ -1209,11 +1230,19 @@ final class CreateEventNode: ASDisplayNode {
             rateTextField.topAnchor.constraint(equalTo: rateFieldContainer.topAnchor),
             rateTextField.bottomAnchor.constraint(equalTo: rateFieldContainer.bottomAnchor),
             
-            rateIcon.leadingAnchor.constraint(equalTo: rateTextField.trailingAnchor, constant: DivoDesignTokens.Spacing.xs),
-            rateIcon.trailingAnchor.constraint(equalTo: rateFieldContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
-            rateIcon.centerYAnchor.constraint(equalTo: rateTextField.centerYAnchor),
-            rateIcon.widthAnchor.constraint(equalToConstant: 20),
-            rateIcon.heightAnchor.constraint(equalToConstant: 20),
+            rateCurrencyControl.leadingAnchor.constraint(equalTo: rateTextField.trailingAnchor, constant: DivoDesignTokens.Spacing.xs),
+            rateCurrencyControl.trailingAnchor.constraint(equalTo: rateFieldContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
+            rateCurrencyControl.centerYAnchor.constraint(equalTo: rateTextField.centerYAnchor),
+            rateCurrencyControl.heightAnchor.constraint(equalToConstant: 24),
+
+            rateCurrencyLabel.leadingAnchor.constraint(equalTo: rateCurrencyControl.leadingAnchor),
+            rateCurrencyLabel.centerYAnchor.constraint(equalTo: rateCurrencyControl.centerYAnchor),
+
+            rateCurrencyChevron.leadingAnchor.constraint(equalTo: rateCurrencyLabel.trailingAnchor, constant: 4),
+            rateCurrencyChevron.trailingAnchor.constraint(equalTo: rateCurrencyControl.trailingAnchor),
+            rateCurrencyChevron.centerYAnchor.constraint(equalTo: rateCurrencyControl.centerYAnchor),
+            rateCurrencyChevron.widthAnchor.constraint(equalToConstant: 10),
+            rateCurrencyChevron.heightAnchor.constraint(equalToConstant: 6),
         ])
         
         rateTime.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(rateTimeTapped)))
@@ -1307,21 +1336,21 @@ final class CreateEventNode: ASDisplayNode {
                 }
             ),
             AppearanceEditItem(
-                title: DivoMeasuring.title(kind: .weight),
+                title: DivoMeasuring.title(kind: .bust),
                 getValues: { [weak self] in
-                    guard let range = self?.selectedWeight else { return [] }
-                    return DivoMeasuring.rangeString(fromMetric: range.lowerBound, toMetric: range.upperBound, kind: .weight).map { [$0] } ?? []
+                    guard let range = self?.selectedBust else { return [] }
+                    return DivoMeasuring.rangeString(fromMetric: range.lowerBound, toMetric: range.upperBound, kind: .bust).map { [$0] } ?? []
                 },
                 emptyTitle: DivoStrings.debugAny,
                 onTap: { [weak self] in
                     self?.showRangeFilter(
-                        title: DivoStrings.weightKg,
-                        kind: .weight,
-                        currentRange: self?.selectedWeight,
-                        min: 40,
-                        max: 130,
+                        title: DivoStrings.bustCm,
+                        kind: .bust,
+                        currentRange: self?.selectedBust,
+                        min: 65,
+                        max: 127,
                         onUpdate: { newRange in
-                            self?.selectedWeight = newRange
+                            self?.selectedBust = newRange
                         }
                     )
                 }
@@ -1507,6 +1536,7 @@ final class CreateEventNode: ASDisplayNode {
         eyeColorDropdown.setItems(eyeColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
         skinColorDropdown.setItems(skinColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
         rateTime.setTitle(rateTimeTitle)
+        updateCurrencyUI()
         updateHeaderAndButton()
         validateCurrentStep()
     }
@@ -1722,7 +1752,7 @@ final class CreateEventNode: ASDisplayNode {
             targetGenderTitle: targetGenderTitle,
             age: selectedAge,
             height: selectedHeight,
-            weight: selectedWeight,
+            bust: selectedBust,
             waist: selectedWaist,
             hips: selectedHips,
             shoeSize: selectedShoeSize,
@@ -1740,6 +1770,7 @@ final class CreateEventNode: ASDisplayNode {
             paymentType: paidEventSwitch.isOn ? 1 : 2,
             paymentFrequency: Int(rateTimeId ?? "1"),
             paymentFrequencyTitle: rateTimeTitle,
+            currency: rateCurrency.code,
             isPublic: publicEventSwitch.isOn,
             cityId: self.cityId.flatMap(Int.init) ?? 1,
             address: trimmedEventAddress.isEmpty ? nil : trimmedEventAddress
@@ -1945,7 +1976,7 @@ final class CreateEventNode: ASDisplayNode {
 
         applyDefaultRange(range: &selectedAge, defaultRange: 16...70, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedHeight, defaultRange: 140...210, overrideExisting: overrideExisting)
-        applyDefaultRange(range: &selectedWeight, defaultRange: 40...130, overrideExisting: overrideExisting)
+        applyDefaultRange(range: &selectedBust, defaultRange: 65...127, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedWaist, defaultRange: 50...120, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedHips, defaultRange: 70...140, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedShoeSize, defaultRange: 34...48, overrideExisting: overrideExisting)
@@ -2192,7 +2223,7 @@ final class CreateEventNode: ASDisplayNode {
         let roles = resolvedSelection(whoCanApplyIds, options: roleOptions)
         var ageRange: EventRangeRequest?
         var heightRange: EventRangeRequest?
-        var weightRange: EventRangeRequest?
+        var bustRange: EventRangeRequest?
         var waistRange: EventRangeRequest?
         var hipsRange: EventRangeRequest?
         var shoesRange: EventRangeRequest?
@@ -2206,7 +2237,7 @@ final class CreateEventNode: ASDisplayNode {
         
         ageRange = EventRangeRequest(from: Float(selectedAge?.lowerBound ?? 0), to: Float(selectedAge?.upperBound ?? 0))
         heightRange = EventRangeRequest(from: rangeFloat(selectedHeight?.lowerBound), to: rangeFloat(selectedHeight?.upperBound))
-        weightRange = EventRangeRequest(from: rangeFloat(selectedWeight?.lowerBound), to: rangeFloat(selectedWeight?.upperBound))
+        bustRange = EventRangeRequest(from: rangeFloat(selectedBust?.lowerBound), to: rangeFloat(selectedBust?.upperBound))
         waistRange = EventRangeRequest(from: rangeFloat(selectedWaist?.lowerBound), to: rangeFloat(selectedWaist?.upperBound))
         hipsRange = EventRangeRequest(from: rangeFloat(selectedHips?.lowerBound), to: rangeFloat(selectedHips?.upperBound))
         shoesRange = EventRangeRequest(from: shoeRangeFloat(selectedShoeSize?.lowerBound), to: shoeRangeFloat(selectedShoeSize?.upperBound))
@@ -2214,7 +2245,9 @@ final class CreateEventNode: ASDisplayNode {
         let paymentType = paidEventSwitch.isOn ? 1 : 2
         
         let costClean = rateTextField.text?.replacingOccurrences(of: "\u{00a0}", with: "").replacingOccurrences(of: " ", with: "")
-        let cost = (costClean == "" || costClean == nil) ? nil : costClean
+        // У бесплатного события ставки быть не должно: иначе при редактировании
+        // в поле остаётся старая сумма и путает статус оплаты.
+        let cost = paymentType == 1 ? ((costClean == "" || costClean == nil) ? nil : costClean) : nil
         
         let requirements = requirementsTextField.text == "" ? nil : requirementsTextField.text
         
@@ -2229,6 +2262,7 @@ final class CreateEventNode: ASDisplayNode {
             paymentType: paymentType,
             paymentFrequency: Int(rateTimeId ?? "1"),
             cost: cost,
+            currency: paidEventSwitch.isOn ? rateCurrency.code : nil,
             isPublic: publicEventSwitch.isOn,
             ndaRequired: ndaSwitch.isOn,
             applicationDeadline: deadlineDateString,
@@ -2238,8 +2272,10 @@ final class CreateEventNode: ASDisplayNode {
             gender: gendersForApi,
             age: ageRange,
             height: heightRange,
-            weight: weightRange,
-            breastSize: nil,
+            // Вес убран из UI, но бэк пока требует weight (EventAttributesSaveApiValidator):
+            // шлём валидный метрический диапазон, чтобы создание/обновление не падало.
+            weight: EventRangeRequest(from: 40, to: 130),
+            breastSize: bustRange,
             waist: waistRange,
             hips: hipsRange,
             shoesSize: shoesRange,
@@ -2311,7 +2347,7 @@ final class CreateEventNode: ASDisplayNode {
         let roles = resolvedSelection(whoCanApplyIds, options: roleOptions)
         var ageRange: EventRangeRequest?
         var heightRange: EventRangeRequest?
-        var weightRange: EventRangeRequest?
+        var bustRange: EventRangeRequest?
         var waistRange: EventRangeRequest?
         var hipsRange: EventRangeRequest?
         var shoesRange: EventRangeRequest?
@@ -2327,8 +2363,8 @@ final class CreateEventNode: ASDisplayNode {
         if let selectedHeight = selectedHeight {
             heightRange = EventRangeRequest(from: rangeFloat(selectedHeight.lowerBound), to: rangeFloat(selectedHeight.upperBound))
         }
-        if let selectedWeight = selectedWeight {
-            weightRange = EventRangeRequest(from: rangeFloat(selectedWeight.lowerBound), to: rangeFloat(selectedWeight.upperBound))
+        if let selectedBust = selectedBust {
+            bustRange = EventRangeRequest(from: rangeFloat(selectedBust.lowerBound), to: rangeFloat(selectedBust.upperBound))
         }
         if let selectedWaist = selectedWaist {
             waistRange = EventRangeRequest(from: rangeFloat(selectedWaist.lowerBound), to: rangeFloat(selectedWaist.upperBound))
@@ -2357,6 +2393,7 @@ final class CreateEventNode: ASDisplayNode {
             files: eventFiles,
             isFree: !paidEventSwitch.isOn,
             cost: cost,
+            currency: paymentType == 1 ? rateCurrency.code : nil,
             isPublic: publicEventSwitch.isOn,
             ndaRequired: ndaSwitch.isOn,
             applicationDeadline: dateDeadlineString,
@@ -2366,8 +2403,8 @@ final class CreateEventNode: ASDisplayNode {
             gender: genders,
             age: ageRange,
             height: heightRange,
-            weight: weightRange,
-            breastSize: nil,
+            weight: nil,
+            breastSize: bustRange,
             waist: waistRange,
             hips: hipsRange,
             shoesSize: shoesRange,
@@ -2501,7 +2538,7 @@ final class CreateEventNode: ASDisplayNode {
             DivoMeasuring.normalizedMetric(Double(value ?? 0), sourceSystem: attrSystem, kind: kind)
         }
         selectedHeight = normalizedBound(detail.modelAttributes?.height?.from, kind: .height)...normalizedBound(detail.modelAttributes?.height?.to, kind: .height)
-        selectedWeight = normalizedBound(detail.modelAttributes?.weight?.from, kind: .weight)...normalizedBound(detail.modelAttributes?.weight?.to, kind: .weight)
+        selectedBust = normalizedBound(detail.modelAttributes?.breastSize?.from, kind: .bust)...normalizedBound(detail.modelAttributes?.breastSize?.to, kind: .bust)
         selectedWaist = normalizedBound(detail.modelAttributes?.waist?.from, kind: .waist)...normalizedBound(detail.modelAttributes?.waist?.to, kind: .waist)
         selectedHips = normalizedBound(detail.modelAttributes?.hips?.from, kind: .hips)...normalizedBound(detail.modelAttributes?.hips?.to, kind: .hips)
         selectedShoeSize = Double(detail.modelAttributes?.shoesSize?.from ?? 0)...Double(detail.modelAttributes?.shoesSize?.to ?? 0)
@@ -2522,6 +2559,7 @@ final class CreateEventNode: ASDisplayNode {
         
         paidEventSwitch.isOn = detail.paymentType?.id == 1
         rateTextField.text = formatCost(detail.cost)
+        rateCurrency = DivoCurrency(code: detail.currency)
         rateTimeId = String(detail.paymentFrequency?.id ?? 0)
         rateTimeTitle = localizedRateTimeTitle(id: rateTimeId, fallback: detail.paymentFrequency?.title)
         
@@ -2670,7 +2708,7 @@ final class CreateEventNode: ASDisplayNode {
         
         selectedAge = initialSnapshot?.age
         selectedHeight = initialSnapshot?.height
-        selectedWeight = initialSnapshot?.weight
+        selectedBust = initialSnapshot?.bust
         selectedWaist = initialSnapshot?.waist
         selectedHips = initialSnapshot?.hips
         selectedShoeSize = initialSnapshot?.shoeSize
@@ -2691,6 +2729,7 @@ final class CreateEventNode: ASDisplayNode {
         
         paidEventSwitch.isOn = initialSnapshot?.paymentType == 1
         rateTextField.text = initialSnapshot?.cost
+        rateCurrency = DivoCurrency(code: initialSnapshot?.currency)
         rateTimeId = String(initialSnapshot?.paymentFrequency ?? 0)
         rateTimeTitle = localizedRateTimeTitle(id: rateTimeId, fallback: initialSnapshot?.paymentFrequencyTitle)
         
@@ -2922,6 +2961,35 @@ final class CreateEventNode: ASDisplayNode {
         }
         
         presentSheet(vc)
+    }
+
+    /// Валюту ставки выбираем из фиксированного списка — она уходит на бэк кодом ISO 4217.
+    @objc private func rateCurrencyTapped() {
+        self.view.endEditing(true)
+
+        let options = DivoCurrency.allCases.map { FilterOptionItem(id: $0.code, title: $0.title) }
+        let vc = FilterOptionsController(
+            title: DivoStrings.currency,
+            options: options,
+            selectedOptionIds: [rateCurrency.code],
+            isMultiSelect: false,
+            showSearch: false,
+            isOpenPresent: true,
+            isResetButton: false,
+        )
+
+        vc.onSave = { [weak self] selectedItems in
+            guard let self, let selected = selectedItems.first,
+                  let currency = DivoCurrency(rawValue: selected.id) else { return }
+            self.rateCurrency = currency
+            self.updateCurrencyUI()
+        }
+
+        presentSheet(vc)
+    }
+
+    private func updateCurrencyUI() {
+        rateCurrencyLabel.text = rateCurrency.symbol
     }
     
     @objc private func hairLengthDropdownTapped() {

@@ -145,6 +145,8 @@ public struct EventFullDetailData: Decodable {
     public let paymentType: EventFullIdTitle?
     public let paymentFrequency: EventFullIdTitle?
     public let cost: String?
+    /// Валюта ставки (ISO 4217: USD/EUR/JPY/GBP/MXN/BRL). nil у старых событий — считаем USD.
+    public let currency: String?
     public let isPublic: Bool?
     public let ndaRequired: Bool?
     public let applicationDeadline: String?
@@ -291,6 +293,7 @@ public struct CreateEventPreview: Codable {
 
     public let isFree: Bool?
     public let cost: String?
+    public let currency: String?
     public let isPublic: Bool?
     public let ndaRequired: Bool?
     public let applicationDeadline: String?
@@ -325,6 +328,7 @@ public struct CreateEventPreview: Codable {
         files: [EventFileRequest],
         isFree: Bool?,
         cost: String?,
+        currency: String? = nil,
         isPublic: Bool?,
         ndaRequired: Bool?,
         applicationDeadline: String?,
@@ -357,6 +361,7 @@ public struct CreateEventPreview: Codable {
         self.files = files
         self.isFree = isFree
         self.cost = cost
+        self.currency = currency
         self.isPublic = isPublic
         self.ndaRequired = ndaRequired
         self.applicationDeadline = applicationDeadline
@@ -392,6 +397,7 @@ public struct CreateEventRequest: Codable {
     public let paymentType: Int?
     public let paymentFrequency: Int?
     public let cost: String?
+    public let currency: String?
     
     public let isPublic: Bool?
     public let ndaRequired: Bool?
@@ -429,6 +435,7 @@ public struct CreateEventRequest: Codable {
         paymentType: Int?,
         paymentFrequency: Int?,
         cost: String?,
+        currency: String? = nil,
         isPublic: Bool?,
         ndaRequired: Bool?,
         applicationDeadline: String?,
@@ -461,6 +468,7 @@ public struct CreateEventRequest: Codable {
         self.paymentType = paymentType
         self.paymentFrequency = paymentFrequency
         self.cost = cost
+        self.currency = currency
         self.isPublic = isPublic
         self.ndaRequired = ndaRequired
         self.applicationDeadline = applicationDeadline

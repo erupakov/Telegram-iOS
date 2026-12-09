@@ -1685,8 +1685,8 @@ final class EventDetailControllerNode: ASDisplayNode {
             items.append(.init(title: DivoMeasuring.title(kind: .height), value: str))
         }
 
-        if let str = measuredRangeString(attributes?.weight, .weight) {
-            items.append(.init(title: DivoMeasuring.title(kind: .weight), value: str))
+        if let str = measuredRangeString(attributes?.breastSize, .bust) {
+            items.append(.init(title: DivoMeasuring.title(kind: .bust), value: str))
         }
 
         if let str = measuredRangeString(attributes?.waist, .waist) {
@@ -1883,7 +1883,8 @@ final class EventDetailControllerNode: ASDisplayNode {
                 countryFlag: Self.flag(for: newEventData.address?.city?.countryCode),
                 city: newEventData.address?.city?.name,
                 isFree: isFree,
-                cost: formatCost(newEventData.cost)
+                cost: formatCost(newEventData.cost),
+                currency: newEventData.currency
             )
         )
 
@@ -1986,7 +1987,8 @@ final class EventDetailControllerNode: ASDisplayNode {
                 countryFlag: Self.flag(for: data.request.countryCode),
                 city: data.request.cityName,
                 isFree: data.request.isFree,
-                cost: formatCost(data.request.cost)
+                cost: formatCost(data.request.cost),
+                currency: data.request.currency
             )
         )
 
@@ -2050,8 +2052,8 @@ final class EventDetailControllerNode: ASDisplayNode {
         if let str = previewRangeString(data.request.height, .height) {
             attrs.append(.init(title: DivoMeasuring.title(kind: .height), value: str))
         }
-        if let str = previewRangeString(data.request.weight, .weight) {
-            attrs.append(.init(title: DivoMeasuring.title(kind: .weight), value: str))
+        if let str = previewRangeString(data.request.breastSize, .bust) {
+            attrs.append(.init(title: DivoMeasuring.title(kind: .bust), value: str))
         }
         if let str = previewRangeString(data.request.waist, .waist) {
             attrs.append(.init(title: DivoMeasuring.title(kind: .waist), value: str))

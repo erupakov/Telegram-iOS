@@ -313,9 +313,9 @@ public final class EventApplyConfirmationController: TelegramBaseController {
             checkRange(title: DivoMeasuring.title(kind: .height), userValue: userMetric(userApp?.height, .height), range: range, suffix: "", kind: .height)
         }
 
-        // --- 5. Вес (Weight) ---
-        if let range = eventAttrs?.weight {
-            checkRange(title: DivoMeasuring.title(kind: .weight), userValue: userMetric(userApp?.weight, .weight), range: range, suffix: "", kind: .weight)
+        // --- 5. Обхват груди (Bust) ---
+        if let range = eventAttrs?.breastSize {
+            checkRange(title: DivoMeasuring.title(kind: .bust), userValue: userMetric(userApp?.breastSize, .bust), range: range, suffix: "", kind: .bust)
         }
 
         // --- 6. Талия (Waist) ---

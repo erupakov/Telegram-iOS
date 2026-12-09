@@ -37,6 +37,7 @@ public enum DivoMeasuringSystem: String {
 public enum DivoMeasureKind {
     case height
     case weight
+    case bust
     case waist
     case hips
     case shoeSize
@@ -68,7 +69,7 @@ public enum DivoMeasuring {
             return kind == .shoeSize ? roundToHalf(metric) : metric.rounded()
         }
         switch kind {
-        case .height, .waist, .hips: return (metric / cmPerInch).rounded()
+        case .height, .waist, .hips, .bust: return (metric / cmPerInch).rounded()
         case .weight: return (metric * lbPerKg).rounded()
         // Сдвиг шкалы без округления — полуразмеры сохраняются; кламп к US 1 прячет
         // старые записи EU 30–33 (детские размеры, взрослого US-числа у них нет)
@@ -84,7 +85,7 @@ public enum DivoMeasuring {
             return kind == .shoeSize ? roundToHalf(display) : display.rounded()
         }
         switch kind {
-        case .height, .waist, .hips: return (display * cmPerInch).rounded()
+        case .height, .waist, .hips, .bust: return (display * cmPerInch).rounded()
         case .weight: return (display / lbPerKg).rounded()
         case .shoeSize: return roundToHalf(display) + usShoeOffset
         }
@@ -144,6 +145,8 @@ public enum DivoMeasuring {
         case (.weight, .imperial): return DivoStrings.weightLb
         case (.waist, .metric): return DivoStrings.waistCm
         case (.waist, .imperial): return DivoStrings.waistIn
+        case (.bust, .metric): return DivoStrings.bustCm
+        case (.bust, .imperial): return DivoStrings.bustIn
         case (.hips, .metric): return DivoStrings.hipsCm
         case (.hips, .imperial): return DivoStrings.hipsIn
         case (.shoeSize, .metric): return DivoStrings.shoeSizeEU
@@ -161,9 +164,9 @@ public enum DivoMeasuring {
     /// Короткая единица: «cm»/«in», «kg»/«lb», рост в imperial — «ft/in», обувь — «EU».
     public static func unit(kind: DivoMeasureKind, system: DivoMeasuringSystem = .current) -> String {
         switch (kind, system) {
-        case (.height, .metric), (.waist, .metric), (.hips, .metric): return DivoStrings.unitCm
+        case (.height, .metric), (.waist, .metric), (.hips, .metric), (.bust, .metric): return DivoStrings.unitCm
         case (.height, .imperial): return DivoStrings.unitFtIn
-        case (.waist, .imperial), (.hips, .imperial): return DivoStrings.unitIn
+        case (.waist, .imperial), (.hips, .imperial), (.bust, .imperial): return DivoStrings.unitIn
         case (.weight, .metric): return DivoStrings.unitKg
         case (.weight, .imperial): return DivoStrings.unitLb
         case (.shoeSize, .metric): return DivoStrings.unitEU
