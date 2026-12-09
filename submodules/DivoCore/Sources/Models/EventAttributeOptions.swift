@@ -19,7 +19,8 @@ public enum DivoEventSelectionFormat {
             DivoEventAttributeOption(id: "go_see_invite_only", title: DivoStrings.selectionFormatGoSee),
             DivoEventAttributeOption(id: "online_self_tape", title: DivoStrings.selectionFormatOnlineSelfTape),
             DivoEventAttributeOption(id: "client_casting", title: DivoStrings.selectionFormatClientCasting),
-            DivoEventAttributeOption(id: "agency_casting", title: DivoStrings.selectionFormatAgencyCasting)
+            DivoEventAttributeOption(id: "agency_casting", title: DivoStrings.selectionFormatAgencyCasting),
+            DivoEventAttributeOption(id: "other", title: DivoStrings.selectionFormatOther)
         ]
     }
 
