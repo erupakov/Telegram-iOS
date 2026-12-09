@@ -139,6 +139,15 @@ public final class EventDetailController: TelegramBaseController {
             self?.viewApplicationsPressed()
         }
 
+        self.controllerNode.onShowParameters = { [weak self] in
+            guard let self else { return }
+            self.push(EventParametersController(
+                context: self.context,
+                appearance: self.controllerNode.parametersAppearance,
+                ndaRequired: self.controllerNode.parametersNdaRequired
+            ))
+        }
+
         self.displayNodeDidLoad()
 
         if isPreviewMode {
@@ -238,34 +247,53 @@ public final class EventDetailController: TelegramBaseController {
     private func loadPreview() {
         guard let data = previewData else { return }
         self.controllerNode.updateWithPreviewData(data)
+        // В превью организатор — полный ник из шапки моего DIVO-профиля,
+        // а не заглушка «Вы» (у агентства — название агентства).
+        Task { @MainActor [weak self] in
+            guard let self, let name = await self.fetchOwnProfileDisplayName() else { return }
+            self.controllerNode.updateOrganizer(name: name, isVerified: false, logoURLString: nil)
+        }
     }
 
     /// Бэк может прислать организатора (`organizer`, иначе `creator`) без имени/аватара (у агентств название лежит в `agency.title`, а не в
     /// `fullName`) — тогда в блоке «Организатор» было «НЕИЗВЕСТНОЕ АГЕНТСТВО» и пустая иконка.
-    /// Догружаем профиль организатора: своё событие — из /user/info, чужое — из /user/{creator.id};
-    /// берём агентство (название + лого), а если его нет — имя и аватар пользователя.
+    /// Своё событие: организатор — полный ник из шапки моего DIVO-профиля (/user/info):
+    /// у агентства — название агентства, у модели/таланта — full_name (как в PublicProfileScreenNode).
+    /// Чужое событие — догружаем профиль организатора (/user/{id}), только если бэк не дал имя/лого.
     private func fillOrganizerIfNeeded(_ item: EventFullDetailData) async {
-        let creatorName = item.displayOrganizer?.fullName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let creatorLogo = item.displayOrganizer?.avatar?.fullUrl ?? item.displayOrganizer?.photo?.fullUrl
-        guard creatorName.isEmpty || creatorLogo == nil else { return }
         let isOwn = self.isMyEvent == true
             || (item.creator?.id != nil && item.creator?.id == DivoConfig.currentDivoUserId)
-        guard isOwn || item.displayOrganizer?.id != nil else { return }
 
-        do {
-            let me: UserDetail
-            if isOwn {
+        if isOwn {
+            do {
                 let userResponse: UserDetailResponse = try await DivoAPIClient.shared.request(
                     path: "/user/info",
                     method: "GET"
                 )
-                me = userResponse.data
-            } else if let organizerId = item.displayOrganizer?.id {
-                // Чужое событие: профиль организатора (аккаунт агентства для события сотрудника)
-                me = try await AuthRestService.shared.userDetail(id: organizerId)
-            } else {
-                return
+                let me = userResponse.data
+                let profileName = Self.profileDisplayName(me)
+                let name = profileName ?? item.displayOrganizer?.fullName?.trimmingCharacters(in: .whitespacesAndNewlines)
+                let logo = item.displayOrganizer?.avatar?.fullUrl
+                    ?? item.displayOrganizer?.photo?.fullUrl
+                    ?? me.avatar?.fullUrl
+                    ?? me.agency?.photo?.fullUrl
+                await MainActor.run {
+                    self.controllerNode.updateOrganizer(name: name, isVerified: item.displayOrganizer?.isVerified, logoURLString: logo)
+                }
+            } catch {
+                divoLog("[DivoAPI] event organizer (own) fetch error: \(error)", level: .error)
             }
+            return
+        }
+
+        let creatorName = item.displayOrganizer?.fullName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let creatorLogo = item.displayOrganizer?.avatar?.fullUrl ?? item.displayOrganizer?.photo?.fullUrl
+        guard creatorName.isEmpty || creatorLogo == nil else { return }
+        guard let organizerId = item.displayOrganizer?.id else { return }
+
+        do {
+            // Чужое событие: профиль организатора (аккаунт агентства для события сотрудника)
+            let me = try await AuthRestService.shared.userDetail(id: organizerId)
             let agencyTitle = me.agency?.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let fetchedName = agencyTitle.isEmpty ? me.fullName : agencyTitle
             let fetchedLogo = agencyTitle.isEmpty ? me.avatar?.fullUrl : (me.agency?.photo?.fullUrl ?? me.avatar?.fullUrl)
@@ -277,6 +305,32 @@ public final class EventDetailController: TelegramBaseController {
             }
         } catch {
             divoLog("[DivoAPI] event organizer fallback error: \(error)", level: .error)
+        }
+    }
+
+    /// Имя из шапки DIVO-профиля: у агентства — название агентства, у модели/таланта — full_name
+    /// (та же логика, что в PublicProfileScreenNode.updateWithUserDetail).
+    static func profileDisplayName(_ detail: UserDetail?) -> String? {
+        guard let detail else { return nil }
+        let raw = Role(apiRole: detail.role) == .agency
+            ? (detail.agency?.title ?? detail.fullName)
+            : detail.fullName
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed?.isEmpty == false) ? trimmed : nil
+    }
+
+    /// Полный ник из моего DIVO-профиля (/user/info). nil — если загрузить не удалось.
+    private func fetchOwnProfileDisplayName() async -> String? {
+        guard DivoConfig.currentDivoUserId != nil else { return nil }
+        do {
+            let userResponse: UserDetailResponse = try await DivoAPIClient.shared.request(
+                path: "/user/info",
+                method: "GET"
+            )
+            return Self.profileDisplayName(userResponse.data)
+        } catch {
+            divoLog("[DivoAPI] own profile name fetch error: \(error)", level: .error)
+            return nil
         }
     }
 
