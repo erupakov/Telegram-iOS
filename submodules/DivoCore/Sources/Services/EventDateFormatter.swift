@@ -10,7 +10,8 @@ public enum EventDateFormatter {
     /// Форматирует время до дедлайна заявки.
     ///
     /// - Если строка не парсится — возвращает nil.
-    /// - Если дедлайн уже прошёл — возвращает "Applications closed MMM d." (локализованный).
+    /// - Если дедлайн уже прошёл (в т.ч. организатор закрыл подачу заявок) —
+    ///   возвращает статус `DivoStrings.eventApplicationsStopped` («Прием остановлен»).
     /// - Если до дедлайна больше 24 часов — Deadline: MMM d (локализованный).
     /// - Если меньше 24 часов — Closes in 2h 15m / Closes in 30m.
     public static func timeRemaining(deadline: String?) -> String? {
@@ -19,14 +20,9 @@ public enum EventDateFormatter {
         
         let interval = date.timeIntervalSince(Date())
         
-        // 1. Если дедлайн уже прошёл
+        // 1. Если дедлайн уже прошёл (закрытие заявок организатором или естественный дедлайн)
         if interval <= 0 {
-            let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: DivoStrings.current.rawValue)
-            formatter.setLocalizedDateFormatFromTemplate("MMM d")
-            let formattedDate = formatter.string(from: date)
-            
-            return DivoStrings.afterDeadlineData(formattedDate)
+            return DivoStrings.eventApplicationsStopped
         }
         
         // 2. Если до дедлайна больше 24 часов

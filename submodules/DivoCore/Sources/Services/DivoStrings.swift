@@ -1203,7 +1203,8 @@ public enum DivoStrings {
     public static var targetGenderCustom: String { L(en: "Custom", ru: "Свой вариант", es: "Personalizado", pt: "Personalizado", zh: "自定义", fr: "Personnalisé") }
     public static var targetGenderOther: String { L(en: "Other", ru: "Другой", es: "Otro", pt: "Outro", zh: "其他", fr: "Autre") }
     public static func deadlineData(_ data: String) -> String { L(en: "Deadline: \(data)", ru: "Дедлайн: \(data)", es: "Fecha límite: \(data)", pt: "Prazo final: \(data)", zh: "截止日期: \(data)", fr: "Date limite : \(data)") }
-    public static func afterDeadlineData(_ data: String) -> String { L(en: "Applications closed \(data)", ru: "Прием заявок закрыт \(data)", es: "Inscripciones cerradas \(data)", pt: "Inscrições encerradas \(data)", zh: "申请已截止 \(data)", fr: "Candidatures clôturées \(data)") }
+    /// Статус закрытого приёма заявок (организатор закрыл подачу или прошёл дедлайн).
+    public static var eventApplicationsStopped: String { L(en: "Applications closed", ru: "Прием остановлен", es: "Inscripciones cerradas", pt: "Inscrições encerradas", zh: "申请已停止", fr: "Candidatures closes") }
     public static func deadlineDataTime(_ time: String) -> String { L(en: "Closes in \(time)", ru: "Закрывается через \(time)", es: "Cierra en \(time)", pt: "Fecha em \(time)", zh: "\(time)后关闭", fr: "Clôture dans \(time)") }
     public static func currentApplied(_ users: Int) -> String { L(en: "Applications: \(users)", ru: "Подано заявок: \(users)", es: "Solicitudes: \(users)", pt: "Candidaturas: \(users)", zh: "已申请：\(users)", fr: "Candidatures : \(users)") }
     public static func allApplied(_ users: Int) -> String { L(en: "\(users) max spots", ru: "Максимум \(users) мест", es: "\(users) plazas máximas", pt: "Máximo \(users) vagas", zh: "最多 \(users) 个名额", fr: "\(users) places max") }
