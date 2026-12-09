@@ -1691,16 +1691,10 @@ extension PublicProfileScreenController {
                     )
                 }
 
-                let sortedEvents = eventDataArray.sorted { event1, event2 in
-                    guard let date1 = self.parseEventDate(event1.originalDate),
-                          let date2 = self.parseEventDate(event2.originalDate) else {
-                        return false
-                    }
-                    return date1 > date2
-                }
-
+                // Порядок — как отдал сервер: по дате создания, свежие сверху.
+                // Локальную пересортировку по дате события не делаем.
                 await MainActor.run {
-                    self.controllerNode.updateEventsList(sortedEvents)
+                    self.controllerNode.updateEventsList(eventDataArray)
                 }
 
             } catch {
@@ -1787,18 +1781,6 @@ extension PublicProfileScreenController {
         let formattedTime = timeUIFormatter.string(from: date)
 
         return (formattedDate, formattedTime)
-    }
-    
-    private func parseEventDate(_ dateString: String?) -> Date? {
-        guard let dateString = dateString else {
-            return nil
-        }
-
-        let serverFormatter = DateFormatter()
-        serverFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        serverFormatter.locale = Locale(identifier: "en_US_POSIX")
-
-        return serverFormatter.date(from: dateString)
     }
     
     private func emojiFlag(from countryCode: String?) -> String {
