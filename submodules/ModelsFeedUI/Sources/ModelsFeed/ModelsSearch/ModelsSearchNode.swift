@@ -485,10 +485,18 @@ final class ModelsSearchNode: ASDisplayNode {
 
         NSLayoutConstraint.activate([
             searchTextField.leadingAnchor.constraint(equalTo: searchIcon.trailingAnchor, constant: DivoDesignTokens.Spacing.s),
-            searchTextField.trailingAnchor.constraint(equalTo: faceScanButton.leadingAnchor, constant: -4),
             searchTextField.topAnchor.constraint(equalTo: searchFieldContainer.topAnchor),
             searchTextField.bottomAnchor.constraint(equalTo: searchFieldContainer.bottomAnchor)
         ])
+
+        // Face Recognition выключен фича-флагом из админки: кнопку поиска по лицу прячем,
+        // освободившееся место отдаём поисковой строке.
+        if DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) {
+            searchTextField.trailingAnchor.constraint(equalTo: faceScanButton.leadingAnchor, constant: -4).isActive = true
+        } else {
+            faceScanButton.isHidden = true
+            searchTextField.trailingAnchor.constraint(equalTo: searchFieldContainer.trailingAnchor, constant: -4).isActive = true
+        }
 
         searchTextField.delegate = self
         searchTextField.addTarget(self, action: #selector(searchTextChanged), for: .editingChanged)
@@ -684,7 +692,8 @@ final class ModelsSearchNode: ASDisplayNode {
 
     private func updateFaceSearchHistoryVisibility() {
         let text = searchTextField.text ?? ""
-        let canShow = hasHistoryItems && text.isEmpty && gridState == .idle && activeFiltersCount == 0
+        let featureEnabled = DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition)
+        let canShow = featureEnabled && hasHistoryItems && text.isEmpty && gridState == .idle && activeFiltersCount == 0
         faceSearchHistoryView.isHidden = !canShow
     }
 

@@ -27,7 +27,9 @@ public enum DivoFirebaseBootstrap {
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
 
         DivoErrorReporterRegistry.current = DivoFirebaseCrashlyticsReporter()
-        DivoFeatureFlagsRegistry.current = DivoFirebaseFeatureFlags()
+        // Feature-флаги живут в админке бэкенда (DivoRemoteFeatureFlags регистрируется в
+        // DivoBootstrap) — Firebase Remote Config для флагов больше не используется,
+        // иначе он перетёр бы провайдера из админки.
         DivoAnalyticsRegistry.current = DivoFirebaseAnalytics()
         // Авто-screen_view выключен в Info.plist — экраны трекаем сами, с человеческими именами.
         DivoScreenTracking.install()

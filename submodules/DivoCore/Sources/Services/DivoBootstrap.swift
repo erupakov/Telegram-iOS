@@ -8,6 +8,14 @@ public enum DivoBootstrap {
     public static func start() {
         divoLog("DivoBootstrap.start()", level: .info)
 
+        // Feature-флаги: источник истины — админка бэкенда (/admin/system/feature-flags).
+        // Регистрируем синхронно до построения UI (кэш из UserDefaults), значения обновляем
+        // из GET /system/feature-flags. Ключа нет → фича выключена (fail-closed).
+        DivoFeatureFlagsRegistry.current = DivoRemoteFeatureFlags.shared
+        Task {
+            await DivoRemoteFeatureFlags.shared.refresh()
+        }
+
         // Легаси-очистка (однократно): прежний хак поиска города писал AppleLanguages,
         // подменяя язык всего приложения. Хак удалён — один раз снимаем залипшее значение;
         // дальше не трогаем, чтобы не стирать per-app язык из настроек iOS.

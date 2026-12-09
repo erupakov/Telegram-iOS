@@ -217,6 +217,9 @@ public class ModelsSearchController: ViewController {
 
     
     private func openFaceRecognition() {
+        // Face Recognition выключен фича-флагом из админки — путь закрыт.
+        guard DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) else { return }
+
         let theme = ActionSheetControllerTheme(
             dimColor: UIColor(white: 0, alpha: 0.5),
             backgroundType: .light,
@@ -359,6 +362,8 @@ public class ModelsSearchController: ViewController {
     }
 
     private func loadProfilePhotoAndOpenFaceSearch(for user: SearchUserDTO) {
+        guard DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) else { return }
+
         pendingFaceRecognitionSource = "profile"
         guard let urlString = user.searchImage?.fullUrl,
               let url = CDNURLHelper.convertToCDNURL(urlString) else {
@@ -388,6 +393,8 @@ public class ModelsSearchController: ViewController {
     }
 
     private func openFaceSearchScreen(with image: UIImage) {
+        guard DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) else { return }
+
         let image = image.fixedOrientation()
         if let source = pendingFaceRecognitionSource {
             divoTrack(.faceRecognitionOpened(source: source))
@@ -628,6 +635,8 @@ public class ModelsSearchController: ViewController {
     }
 
     private func handleFaceSearchHistorySeeAll() {
+        guard DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) else { return }
+
         divoTrack(.faceSearchHistoryOpened)
         let controller = FaceSearchHistoryController(context: self.context)
         controller.onItemTapped = { [weak self] item in
@@ -644,6 +653,8 @@ public class ModelsSearchController: ViewController {
     }
 
     private func replayFaceSearch(_ item: FaceSearchHistoryItem) {
+        guard DivoFeatureFlagsRegistry.bool(DivoFeatureKey.faceRecognition) else { return }
+
         let imageData: Data
         let sourceImage: UIImage?
 
