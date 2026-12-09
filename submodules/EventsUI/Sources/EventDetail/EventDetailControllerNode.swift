@@ -576,7 +576,6 @@ final class EventDetailControllerNode: ASDisplayNode {
 
     var onEditEventTapped: (() -> Void)?
     var onCloseApplicationsTapped: (() -> Void)?
-    var onCancelEventTapped: (() -> Void)?
     var onDeleteTapped: (() -> Void)?
     
     private let isMyEvent: Bool
@@ -1587,13 +1586,6 @@ final class EventDetailControllerNode: ASDisplayNode {
                 self?.onCloseApplicationsTapped?()
             }
             
-            let cancelEventAction = UIAction(
-                title: DivoStrings.cancelEvent,
-                image: nil,
-            ) { [weak self] _ in
-                self?.onCancelEventTapped?()
-            }
-                        
             let deleteAction = UIAction(
                 title: DivoStrings.delete,
                 image: nil,
@@ -1608,7 +1600,7 @@ final class EventDetailControllerNode: ASDisplayNode {
                 }
                 completion([])
             }
-            let menu = UIMenu(title: "", children: [menuOpenProbe, editEventAction, closeApplicationsAction, cancelEventAction, deleteAction])
+            let menu = UIMenu(title: "", children: [menuOpenProbe, editEventAction, closeApplicationsAction, deleteAction])
             moreButton.menu = menu
             moreButton.showsMenuAsPrimaryAction = true
         }

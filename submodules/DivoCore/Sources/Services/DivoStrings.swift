@@ -135,7 +135,7 @@ public enum DivoStrings {
     // MARK: - Feed Segments
 
     public static var feedSubscribed: String { L(en: "MODELS", ru: "МОДЕЛИ", es: "MODELOS", pt: "MODELOS", zh: "模特", fr: "MANNEQUINS") }
-    public static var feedAllUsers: String { L(en: "NEW TALENTS", ru: "ТАЛАНТЫ", es: "NUEVOS TALENTOS", pt: "NOVOS TALENTOS", zh: "新人才", fr: "NOUVEAUX TALENTS") }
+    public static var feedAllUsers: String { L(en: "TALENTS", ru: "ТАЛАНТЫ", es: "TALENTOS", pt: "TALENTOS", zh: "人才", fr: "TALENTS") }
     public static var feedAgencies: String { L(en: "AGENCIES", ru: "АГЕНТСТВА", es: "AGENCIAS", pt: "AGÊNCIAS", zh: "经纪公司", fr: "AGENCES") }
     public static var addStory: String { L(en: "Add Story", ru: "Добавить", es: "Añadir", pt: "Adicionar", zh: "添加动态", fr: "Ajouter") }
     public static var yourStory: String { L(en: "Your Story", ru: "Ваша история", es: "Tu historia", pt: "Sua história", zh: "你的动态", fr: "Votre story") }
@@ -1122,7 +1122,6 @@ public enum DivoStrings {
     public static var emptySubTitleAddEvent: String { L(en: "Check back later or create\na new one", ru: "Загляните позже или\nсоздайте новое", es: "Vuelve más tarde o\ncrea uno nuevo", pt: "Volte mais tarde ou\ncrie um novo", zh: "稍后再试或创建新活动", fr: "Revenez plus tard ou créez-en\nun nouveau") }
     public static var editEvent: String { L(en: "Edit event", ru: "Редактировать событие", es: "Editar evento", pt: "Editar evento", zh: "编辑活动", fr: "Modifier l’événement") }
     public static var closeApplications: String { L(en: "Close applications", ru: "Закрыть подачу заявок", es: "Cerrar inscripciones", pt: "Encerrar inscrições", zh: "关闭申请", fr: "Clôturer les candidatures") }
-    public static var cancelEvent: String { L(en: "Cancel event", ru: "Отменить событие", es: "Cancelar evento", pt: "Cancelar evento", zh: "取消活动", fr: "Annuler l’événement") }
     public static var publishEvent: String { L(en: "Publish event", ru: "Опубликовать событие", es: "Publicar evento", pt: "Publicar evento", zh: "发布活动", fr: "Publier l’événement") }
     public static var applyPreviewOnly: String { L(en: "Apply now (preview only)", ru: "Подать заявку (только предпросмотр)", es: "Aplicar ahora (solo vista previa)", pt: "Candidatar-se agora (apenas visualização)", zh: "立即申请（仅预览）", fr: "Postuler maintenant (aperçu uniquement)") }
     public static func closesData(_ data: String) -> String { L(en: "Closes: \(data)", ru: "Закрытие: \(data)", es: "Cierre: \(data)", pt: "Encerramento: \(data)", zh: "截止: \(data)", fr: "Clôture : \(data)") }
