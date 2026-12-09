@@ -81,6 +81,16 @@ public final class EventDetailController: TelegramBaseController {
         overrideUserInterfaceStyle = .light
     }
 
+    public override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        // Возврат на карточку: тихо обновляем данные, чтобы смотрящие видели актуальный
+        // статус («Прием остановлен» после закрытия заявок организатором и т.п.).
+        if !self.isPreviewMode, self.eventData != nil {
+            self.getEvent(silent: true)
+        }
+    }
+
     override public func loadDisplayNode() {
         self.displayNode = EventDetailControllerNode(
             context: self.context,
@@ -334,7 +344,7 @@ public final class EventDetailController: TelegramBaseController {
         }
     }
 
-    private func getEvent() {
+    private func getEvent(silent: Bool = false) {
         guard let eventId = eventId else { return }
         Task {
             do {
@@ -384,8 +394,11 @@ public final class EventDetailController: TelegramBaseController {
                 await self.fillOrganizerIfNeeded(item)
             } catch {
                 divoLog("[DivoAPI] event/\(eventId) error: \(error)", level: .error)
-                await MainActor.run {
-                    self.controllerNode.markFailed(networkError: self.isNetworkError(error))
+                // Тихое обновление не должно заменять показанную карточку ошибкой.
+                if !silent {
+                    await MainActor.run {
+                        self.controllerNode.markFailed(networkError: self.isNetworkError(error))
+                    }
                 }
             }
         }
@@ -417,7 +430,21 @@ public final class EventDetailController: TelegramBaseController {
     
     private func performDeleteEvent() {
         guard let eventId = self.eventId else { return }
-        
+
+        // Удаление необратимо — спрашиваем подтверждение (как Android DeleteEventConfirmationDialog).
+        let alert = UIAlertController(
+            title: DivoStrings.deleteEventAlertTitle,
+            message: DivoStrings.deleteEventAlertMessage,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: DivoStrings.cancel, style: .cancel))
+        alert.addAction(UIAlertAction(title: DivoStrings.delete, style: .destructive) { [weak self] _ in
+            self?.deleteEvent(eventId: eventId)
+        })
+        self.present(alert, animated: true)
+    }
+
+    private func deleteEvent(eventId: Int) {
         Task { @MainActor in
             do {
                 let _: DeleteEventResponse = try await DivoAPIClient.shared.request(

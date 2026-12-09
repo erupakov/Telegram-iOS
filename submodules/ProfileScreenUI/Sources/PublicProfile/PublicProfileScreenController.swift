@@ -898,6 +898,10 @@ public final class PublicProfileScreenController: TelegramBaseController {
         super.viewWillAppear(animated)
         if !profileLoaded {
             loadInitialData()
+        } else {
+            // Событие, удалённое организатором, должно исчезнуть у смотрящих без перезапуска:
+            // тихо обновляем блок событий при каждом появлении профиля.
+            loadEvents(silent: true)
         }
         getUserGalleryProfile()
         controllerNode.retryVisibleVideoThumbnails()
@@ -1645,8 +1649,10 @@ extension PublicProfileScreenController {
 
 // Загрузка событий через feedline/search (event/list недоступен для всех ролей)
 extension PublicProfileScreenController {
-    func loadEvents() {
-        self.controllerNode.startLoadEventsList()
+    func loadEvents(silent: Bool = false) {
+        if !silent {
+            self.controllerNode.startLoadEventsList()
+        }
         
         let body = EventListRequest(offset: 0, limit: 30, creatorId: userID)
         Task {
@@ -1706,8 +1712,11 @@ extension PublicProfileScreenController {
             } catch {
                 divoLog("[EVENTS] Error: \(error)", level: .error)
                 let isNetwork = self.isNetworkError(error)
-                await MainActor.run {
-                    self.controllerNode.markEventsFailed(networkError: isNetwork)
+                // Тихое обновление не должно заменять уже показанный блок ошибкой.
+                if !silent {
+                    await MainActor.run {
+                        self.controllerNode.markEventsFailed(networkError: isNetwork)
+                    }
                 }
             }
         }
