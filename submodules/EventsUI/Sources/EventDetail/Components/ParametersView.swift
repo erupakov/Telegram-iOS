@@ -14,8 +14,10 @@ protocol ParametersViewDelegate: AnyObject {
 
 final class ParametersView: UIView {
     weak var delegate: ParametersViewDelegate?
+    /// Кнопка «Показать ещё» открывает отдельный экран со всеми параметрами
+    /// (паритет с Android EventParametersScreen), а не раскрывает карточку на месте.
+    var onSeeMoreTapped: (() -> Void)?
     
-    private var isExpanded: Bool = false
     private var appearanceData: [AppearanceAttribute] = []
     
     // MARK: - UI Elements
@@ -116,21 +118,16 @@ final class ParametersView: UIView {
     
     func update(appearance: [AppearanceAttribute]) {
         self.appearanceData = appearance
-        self.isExpanded = false
         updateContent(animated: false)
     }
     
     // MARK: - Logic
     
     private func updateContent(animated: Bool) {
-        let dataToShow = isExpanded ? appearanceData : Array(appearanceData.prefix(4))
-        rebuildAppearanceGrid(with: dataToShow)
+        rebuildAppearanceGrid(with: Array(appearanceData.prefix(4)))
         
-        let shouldShowSeeMore = appearanceData.count > 4
-        seeMoreWrapper.isHidden = !shouldShowSeeMore
-        
-        let newTitle = isExpanded ? DivoStrings.seeLess : DivoStrings.seeMore
-        seeMoreButton.setTitle(newTitle, for: .normal)
+        seeMoreWrapper.isHidden = appearanceData.count <= 4
+        seeMoreButton.setTitle(DivoStrings.seeMore, for: .normal)
         
         if animated {
             UIView.animate(withDuration: 0.3, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
@@ -144,8 +141,7 @@ final class ParametersView: UIView {
     }
     
     @objc private func seeMoreTapped() {
-        isExpanded.toggle()
-        updateContent(animated: false)
+        onSeeMoreTapped?()
     }
     
     // MARK: - Grid Builder
