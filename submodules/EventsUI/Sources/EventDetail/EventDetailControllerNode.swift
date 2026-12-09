@@ -25,6 +25,12 @@ final class EventDetailControllerNode: ASDisplayNode {
     var onViewApplicationsTapped: (() -> Void)?
     var onGalleryItemTapped: ((String) -> Void)?
     var onWithdrawTapped: (() -> Void)?
+    /// «Показать ещё» в параметрах — открыть полный экран (EventParametersController).
+    var onShowParameters: (() -> Void)?
+
+    /// Полный список параметров заявки и NDA — для экрана «Показать ещё».
+    private(set) var parametersAppearance: [AppearanceAttribute] = []
+    private(set) var parametersNdaRequired: Bool?
 
     var coverImage: UIImage? {
         return backgroundImageView.image
@@ -1321,6 +1327,10 @@ final class EventDetailControllerNode: ASDisplayNode {
         containerParametersShimmer.addSubview(parametersShimmerView)
         contentViewStack.addArrangedSubview(containerParametersShimmer)
         contentViewStack.addArrangedSubview(parametersView)
+
+        parametersView.onSeeMoreTapped = { [weak self] in
+            self?.onShowParameters?()
+        }
         
         NSLayoutConstraint.activate([
             parametersShimmerView.heightAnchor.constraint(equalToConstant: 120),
@@ -1933,6 +1943,8 @@ final class EventDetailControllerNode: ASDisplayNode {
         requirementsLabel.text = newEventData.requirements
 
         let appearance = buildAppearanceList(attributes: newEventData.modelAttributes)
+        self.parametersAppearance = appearance
+        self.parametersNdaRequired = newEventData.ndaRequired
         parametersView.update(appearance: appearance)
         
         // Раньше здесь были захардкоженные значения — у всех событий одинаковые счётчики.
@@ -2067,6 +2079,8 @@ final class EventDetailControllerNode: ASDisplayNode {
             attrs.append(.init(title: DivoStrings.attrSkinColor, value: skinColorTitles))
         }
         
+        self.parametersAppearance = attrs
+        self.parametersNdaRequired = data.request.ndaRequired
         if attrs.isEmpty {
             parametersView.isHidden = true
         } else {

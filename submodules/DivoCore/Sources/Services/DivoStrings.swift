@@ -650,6 +650,8 @@ public enum DivoStrings {
     public static var requirementsCreateEvent: String { L(en: "Requirements", ru: "Требования", es: "Requisitos", pt: "Requisitos", zh: "要求", fr: "Exigences") }
     public static var placeholderRequirementsCreateEvent: String { L(en: "Description about requirements", ru: "Описание требований", es: "Descripción de requisitos", pt: "Descrição dos requisitos", zh: "要求描述", fr: "Description des exigences") }
     public static var ndaRequiredCreateEvent: String { L(en: "NDA required", ru: "Требуется NDA", es: "NDA requerido", pt: "NDA obrigatório", zh: "需要保密协议", fr: "NDA requis") }
+    public static var eventRequired: String { L(en: "Required", ru: "Требуется", es: "Requerido", pt: "Obrigatório", zh: "需要", fr: "Requis") }
+    public static var eventNotRequired: String { L(en: "Not required", ru: "Не требуется", es: "No requerido", pt: "Não obrigatório", zh: "不需要", fr: "Non requis") }
     public static var deadlineDate: String { L(en: "Application deadline date *", ru: "Дата окончания приема заявок *", es: "Fecha límite de solicitud *", pt: "Data limite para inscrição *", zh: "申请截止日期 *", fr: "Date limite de candidature *") }
     public static var deadlineTime: String { L(en: "Application deadline time *", ru: "Время окончания приема заявок *", es: "Hora límite de solicitud *", pt: "Horário limite para inscrição *", zh: "申请截止时间 *", fr: "Heure limite de candidature *") }
     public static var rate: String { L(en: "Rate", ru: "Ставка", es: "Tarifa", pt: "Taxa", zh: "费率", fr: "Tarif") }
