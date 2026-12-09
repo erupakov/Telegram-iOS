@@ -2970,10 +2970,13 @@ final class CreateEventNode: ASDisplayNode {
     
     @objc private func maxParticipantsTapped() {
         self.view.endEditing(true)
+        // Бэкенд число участников сверху не ограничивает (валидация: integer, min:1),
+        // поэтому прежний потолок 100 в пикере лишь обрезал введённое значение
+        // (например, 200 сохранялось как 100). Даём запас до 10000.
         let vc = RangeFilterController(
             title: DivoStrings.maxParticipants,
             min: 10,
-            max: 100,
+            max: 10_000,
             currentLower: nil,
             currentUpper: maxParticipants.map{Double($0)},
             isSingleValue: true,
