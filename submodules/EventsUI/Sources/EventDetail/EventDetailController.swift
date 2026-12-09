@@ -417,7 +417,21 @@ public final class EventDetailController: TelegramBaseController {
     
     private func performDeleteEvent() {
         guard let eventId = self.eventId else { return }
-        
+
+        // Удаление необратимо — спрашиваем подтверждение (как Android DeleteEventConfirmationDialog).
+        let alert = UIAlertController(
+            title: DivoStrings.deleteEventAlertTitle,
+            message: DivoStrings.deleteEventAlertMessage,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: DivoStrings.cancel, style: .cancel))
+        alert.addAction(UIAlertAction(title: DivoStrings.delete, style: .destructive) { [weak self] _ in
+            self?.deleteEvent(eventId: eventId)
+        })
+        self.present(alert, animated: true)
+    }
+
+    private func deleteEvent(eventId: Int) {
         Task { @MainActor in
             do {
                 let _: DeleteEventResponse = try await DivoAPIClient.shared.request(

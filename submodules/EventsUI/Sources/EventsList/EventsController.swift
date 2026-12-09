@@ -203,6 +203,10 @@ public final class EventsController: TelegramBaseController {
         divoTrack(.eventListOpened)
         if !didLoadEvents {
             fetchUserRole()
+        } else {
+            // Событие, удалённое организатором, должно исчезнуть у смотрящих без перезапуска:
+            // тихо перезапрашиваем текущую вкладку при каждом появлении списка.
+            loadEventsList(tabIndex: selectedTabIndex, reset: true, silent: true)
         }
     }
 
@@ -367,14 +371,16 @@ public final class EventsController: TelegramBaseController {
         }
     }
 
-    private func loadEventsList(tabIndex: Int, reset: Bool) {
+    private func loadEventsList(tabIndex: Int, reset: Bool, silent: Bool = false) {
         guard !tabStates[tabIndex].isLoading else { return }
         tabStates[tabIndex].isLoading = true
 
         let isCurrentTab = tabIndex == selectedTabIndex
         if isCurrentTab {
             if reset {
-                controllerNode.phase = .loading
+                if !silent {
+                    controllerNode.phase = .loading
+                }
                 controllerNode.isPaginating = false
             } else if !tabStates[tabIndex].events.isEmpty {
                 controllerNode.isPaginating = true
@@ -439,7 +445,10 @@ public final class EventsController: TelegramBaseController {
                     if tabIndex == self.selectedTabIndex {
                         self.controllerNode.isPaginating = false
                         if reset {
-                            self.controllerNode.phase = .failed(networkError: isNetworkError(error))
+                            // Тихое обновление при появлении не должно стирать уже показанный список.
+                            if !silent {
+                                self.controllerNode.phase = .failed(networkError: isNetworkError(error))
+                            }
                         } else {
                             // Пагинация — phase оставляем .content, кидаем снекбар поверх.
                             self.controllerNode.showPaginationError()

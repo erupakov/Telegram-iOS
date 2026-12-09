@@ -431,6 +431,8 @@ public enum DivoStrings {
     public static var avatarCropTitle: String { L(en: "Move and scale", ru: "Двигайте и масштабируйте", es: "Mueve y escala", pt: "Mova e ajuste", zh: "移动和缩放", fr: "Déplacer et redimensionner") }
     public static var nextStep: String { L(en: "Next Step", ru: "Следующий шаг", es: "Siguiente Paso", pt: "Próximo Passo", zh: "下一步", fr: "Étape suivante") }
     public static var delete: String { L(en: "Delete", ru: "Удалить", es: "Eliminar", pt: "Excluir", zh: "删除", fr: "Supprimer") }
+    public static var deleteEventAlertTitle: String { L(en: "Delete event?", ru: "Удалить событие?", es: "¿Eliminar evento?", pt: "Excluir evento?", zh: "删除活动？", fr: "Supprimer l’événement ?") }
+    public static var deleteEventAlertMessage: String { L(en: "This action cannot be undone. All applications will be cancelled.", ru: "Это действие нельзя отменить. Все заявки будут аннулированы.", es: "Esta acción no se puede deshacer. Todas las solicitudes serán canceladas.", pt: "Esta ação não pode ser desfeita. Todas as candidaturas serão canceladas.", zh: "此操作无法撤销，所有申请将被取消。", fr: "Cette action est irréversible. Toutes les candidatures seront annulées.") }
     public static var edit: String { L(en: "Edit", ru: "Редактировать", es: "Editar", pt: "Editar", zh: "编辑", fr: "Modifier") }
     public static var error: String { L(en: "Error", ru: "Ошибка", es: "Error", pt: "Erro", zh: "错误", fr: "Erreur") }
     public static var search: String { L(en: "Search", ru: "Поиск", es: "Buscar", pt: "Buscar", zh: "搜索", fr: "Rechercher") }
