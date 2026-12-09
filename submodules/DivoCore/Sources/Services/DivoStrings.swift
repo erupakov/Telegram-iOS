@@ -660,12 +660,19 @@ public enum DivoStrings {
     public static var ratePerDay: String { L(en: "per day", ru: "в день", es: "por día", pt: "por dia", zh: "每天", fr: "par jour") }
     public static var ratePerMonth: String { L(en: "per month", ru: "в месяц", es: "por mes", pt: "por mês", zh: "每月", fr: "par mois") }
     public static var ratePerProject: String { L(en: "per project", ru: "за проект", es: "por proyecto", pt: "por projeto", zh: "每个项目", fr: "par projet") }
+    public static var currency: String { L(en: "Currency", ru: "Валюта", es: "Moneda", pt: "Moeda", zh: "货币", fr: "Devise") }
+    public static var currencyUSD: String { L(en: "US dollar", ru: "Доллар", es: "Dólar", pt: "Dólar", zh: "美元", fr: "Dollar") }
+    public static var currencyEUR: String { L(en: "Euro", ru: "Евро", es: "Euro", pt: "Euro", zh: "欧元", fr: "Euro") }
+    public static var currencyJPY: String { L(en: "Yen", ru: "Йена", es: "Yen", pt: "Iene", zh: "日元", fr: "Yen") }
+    public static var currencyGBP: String { L(en: "Pound", ru: "Фунт", es: "Libra", pt: "Libra", zh: "英镑", fr: "Livre") }
+    public static var currencyMXN: String { L(en: "Peso", ru: "Песо", es: "Peso", pt: "Peso", zh: "比索", fr: "Peso") }
+    public static var currencyBRL: String { L(en: "Real", ru: "Реал", es: "Real", pt: "Real", zh: "雷亚尔", fr: "Réal") }
     public static var publicEvent: String { L(en: "Public event", ru: "Публичное мероприятие", es: "Evento público", pt: "Evento público", zh: "公开活动", fr: "Événement public") }
     public static var visibleAllUsers: String { L(en: "Visible to all users", ru: "Видно всем пользователям", es: "Visible para todos los usuarios", pt: "Visível para todos os usuários", zh: "对所有用户可见", fr: "Visible par tous les utilisateurs") }
     public static var galleryCreateEvent: String { L(en: "Events Photo Gallery", ru: "Фотогалерея событий", es: "Galería de fotos de eventos", pt: "Galeria de fotos de eventos", zh: "活动照片画廊", fr: "Galerie photos de l’événement") }
     public static var eventName: String { L(en: "Event name *", ru: "Название события *", es: "Nombre del evento *", pt: "Nome do evento *", zh: "活动名称 *", fr: "Nom de l’événement *") }
     public static var addPhotoEvent: String { L(en: "Upload event photos", ru: "Загрузить фото события", es: "Subir fotos del evento", pt: "Carregar fotos do evento", zh: "上传活动照片", fr: "Téléchargez les photos de l’événement") }
-    public static var paidEvent: String { L(en: "Paid event", ru: "Платное мероприятие", es: "Evento de pago", pt: "Evento pago", zh: "付费活动", fr: "Événement payant") }
+    public static var paidEvent: String { L(en: "Payment for work", ru: "Оплата за работу", es: "Pago por trabajo", pt: "Pagamento pelo trabalho", zh: "工作报酬", fr: "Paiement du travail") }
     public static var paid: String { L(en: "Paid", ru: "Платно", es: "De pago", pt: "Pago", zh: "付费", fr: "Payant") }
     public static var previewEvent: String { L(en: "Preview", ru: "Предпросмотр", es: "Vista previa", pt: "Pré-visualização", zh: "预览", fr: "Aperçu") }
     public static func stepCreateEvent(_ currentStep: Int) -> String { L(en: "Step \(currentStep)/3", ru: "Шаг \(currentStep)/3", es: "Paso \(currentStep)/3", pt: "Passo \(currentStep)/3", zh: "步骤 \(currentStep)/3", fr: "Étape \(currentStep)/3") }

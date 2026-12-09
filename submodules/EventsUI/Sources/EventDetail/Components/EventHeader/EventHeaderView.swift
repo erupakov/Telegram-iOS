@@ -18,6 +18,8 @@ struct EventViewModel {
     let city: String?
     let isFree: Bool?
     let cost: String?
+    /// Код валюты ставки (ISO 4217). nil — событие создано до появления валюты, показываем $.
+    let currency: String?
     
     init(
         name: String?,
@@ -26,7 +28,8 @@ struct EventViewModel {
         countryFlag: String?,
         city: String?,
         isFree: Bool?,
-        cost: String?
+        cost: String?,
+        currency: String?
     ) {
         self.name = name
         self.date = date
@@ -35,6 +38,7 @@ struct EventViewModel {
         self.city = city
         self.isFree = isFree
         self.cost = cost
+        self.currency = currency
     }
 }
 
@@ -108,7 +112,7 @@ class EventHeaderView: UIView {
             .joined(separator: " ")
         if !locationPart.isEmpty { infoSegments.append(locationPart) }
         if viewModel.isFree != true, let cost = viewModel.cost, !cost.isEmpty {
-            infoSegments.append("$ \(cost)")
+            infoSegments.append("\(DivoCurrency(code: viewModel.currency).symbol) \(cost)")
         }
         infoLabel.text = infoSegments.joined(separator: " • ")
 

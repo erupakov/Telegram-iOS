@@ -765,7 +765,7 @@ final class EventApplyConfirmationNode: ASDisplayNode {
 
         var locationSegments: [String] = [date, time]
         if let cityPart = cityPart { locationSegments.append(cityPart) }
-        if let costPart = costPart { locationSegments.append("$ \(costPart)") }
+        if let costPart = costPart { locationSegments.append("\(DivoCurrency(code: event.currency).symbol) \(costPart)") }
         let fullLocationString = locationSegments.joined(separator: " • ")
 
         profileHeader.configure(fullUrl: event.displayOrganizer?.avatar?.fullUrl, fullName: event.title, eventType: event.type?.title, eventTypeId: event.type?.id, eventInfo: fullLocationString)
