@@ -556,8 +556,10 @@ final class DivoSettingsNode: ASDisplayNode {
 
         parametersContainer.isHidden = isAgency
         usernameContainer.setSeparatorHidden(isAgency)
-        measuringSystemContainer.isHidden = isAgency
-        languageContainer.setSeparatorHidden(isAgency)
+        // «Система измерения» нужна и агентствам: от неё зависят единицы в фильтрах,
+        // создании событий и карточке заявки. Паритет с Android — там строка видна всем.
+        measuringSystemContainer.isHidden = false
+        languageContainer.setSeparatorHidden(false)
 
         screenPhase = .ready
     }
