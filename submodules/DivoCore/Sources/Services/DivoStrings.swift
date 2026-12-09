@@ -1190,6 +1190,7 @@ public enum DivoStrings {
     public static var selectionFormatOnlineSelfTape: String { L(en: "Online / Self-Tape", ru: "Онлайн / селф-тейп", es: "Online / self-tape", pt: "Online / self-tape", zh: "线上 / 自拍试镜", fr: "En ligne / self-tape") }
     public static var selectionFormatClientCasting: String { L(en: "Client Casting", ru: "Кастинг клиента", es: "Casting del cliente", pt: "Casting do cliente", zh: "客户试镜", fr: "Casting client") }
     public static var selectionFormatAgencyCasting: String { L(en: "Agency Casting", ru: "Кастинг агентства", es: "Casting de la agencia", pt: "Casting da agência", zh: "经纪公司试镜", fr: "Casting agence") }
+    public static var selectionFormatOther: String { L(en: "Other", ru: "Другое", es: "Otro", pt: "Outro", zh: "其他", fr: "Autre") }
 
     public static var targetGenderFemale: String { L(en: "Female", ru: "Женский", es: "Femenino", pt: "Feminino", zh: "女性", fr: "Féminin") }
     public static var targetGenderMale: String { L(en: "Male", ru: "Мужской", es: "Masculino", pt: "Masculino", zh: "男性", fr: "Masculin") }
