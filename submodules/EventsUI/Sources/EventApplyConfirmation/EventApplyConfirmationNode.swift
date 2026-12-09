@@ -324,7 +324,8 @@ final class EventApplyConfirmationNode: ASDisplayNode {
             whiteSheetBackground.topAnchor.constraint(equalTo: profileContainer.topAnchor, constant: 34),
             whiteSheetBackground.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
             whiteSheetBackground.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            whiteSheetBackground.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: 1000),
+            // До низа контента (не +1000): иначе под формой просвечивало фото.
+            whiteSheetBackground.bottomAnchor.constraint(equalTo: contentViewStack.bottomAnchor),
         ])
     }
     
@@ -471,10 +472,12 @@ final class EventApplyConfirmationNode: ASDisplayNode {
 
     private func setupConstraints() {
         NSLayoutConstraint.activate([
+            // Фото события — в блоке, как в Android (EventDetailsHeader: aspectRatio 0.9),
+            // без полноэкранного растяжения: кроп только под форму блока.
             backgroundImageView.topAnchor.constraint(equalTo: self.view.topAnchor),
             backgroundImageView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
             backgroundImageView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            backgroundImageView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+            backgroundImageView.heightAnchor.constraint(equalTo: self.view.widthAnchor, multiplier: 1.0 / 0.9),
 
             scrollView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),

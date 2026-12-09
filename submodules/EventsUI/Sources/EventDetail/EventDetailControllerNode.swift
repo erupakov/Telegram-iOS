@@ -88,13 +88,15 @@ final class EventDetailControllerNode: ASDisplayNode {
         return iv
     }()
 
-    private let blurredHeaderImageView: UIVisualEffectView = {
-        let effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-        let view = UIVisualEffectView(effect: effect)
-        view.translatesAutoresizingMaskIntoConstraints = false
+    /// Градиент-скрим в нижней части фото шапки — читаемость белого текста
+    /// (iOS-аналог bottom-gradient у TelegramPhotoBackground в Android EventDetailsHeader).
+    private let headerScrimView: UIView = {
+        let view = UIView()
         view.isUserInteractionEnabled = false
+        view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
+    private let headerScrimGradient = CAGradientLayer()
 
     // MARK: - Navigation Bar
     private var navigationBarTitleView: ProfileNavigationBarTitleView?
@@ -695,7 +697,7 @@ final class EventDetailControllerNode: ASDisplayNode {
         contentViewStack.frame = CGRect(x: 0, y: 0, width: stackWidth, height: contentHeight)
         scrollView.contentSize = CGSize(width: stackWidth, height: contentHeight)
         
-        applyGradientBlurMask()
+        applyHeaderScrim()
         updateNavBarBlurMask()
         
         // Шиммеры на CAGradientLayer теряют корректный фрейм при ресайзе вью,
@@ -759,17 +761,15 @@ final class EventDetailControllerNode: ASDisplayNode {
         setupTopBlur()
         setupCustomNavBar()
         setupContentViewStack()
-        
-        scrollView.insertSubview(blurredHeaderImageView, at: 0)
-        
+
         setupCounterActionsContainer()
         setupEventType()
         setupProfileHeaderContainer()
         setupAddressContainer()
         setupEventInfoWrapper()
-        
+
         scrollView.insertSubview(whiteSheetBackground, belowSubview: contentViewStack)
-        
+
         setupAllAppliedContainer()
         setupOrganizerContainer()
         setupAboutContainer()
@@ -779,15 +779,7 @@ final class EventDetailControllerNode: ASDisplayNode {
 
         contentViewStack.addArrangedSubview(bottomSpacer)
         bottomSpacerHeightConstraint.isActive = true
-        
-        // Align Moving Blur
-        NSLayoutConstraint.activate([
-            blurredHeaderImageView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-            blurredHeaderImageView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            blurredHeaderImageView.topAnchor.constraint(equalTo: eventTypeContainer.topAnchor, constant: -20),
-            blurredHeaderImageView.bottomAnchor.constraint(equalTo: whiteSheetBackground.topAnchor, constant: 0)
-        ])
-        
+
         if isPreviewMode {
             setupPreviewBottomBar()
         }
@@ -843,14 +835,33 @@ final class EventDetailControllerNode: ASDisplayNode {
 
     private func setupBackgroundAndScroll() {
         self.view.addSubview(backgroundImageView)
-        
+
+        // Фото шапки — в блоке, как в Android (EventDetailsHeader: aspectRatio 0.9),
+        // без полноэкранного растяжения: кроп только под форму блока.
         NSLayoutConstraint.activate([
             backgroundImageView.topAnchor.constraint(equalTo: self.view.topAnchor),
             backgroundImageView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
             backgroundImageView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            backgroundImageView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+            backgroundImageView.heightAnchor.constraint(equalTo: self.view.widthAnchor, multiplier: 1.0 / 0.9),
         ])
-        
+
+        // Скрим под белым текстом шапки (название/дата/дедлайн) в нижней части фото.
+        headerScrimGradient.colors = [
+            UIColor.clear.cgColor,
+            UIColor.black.withAlphaComponent(0.5).cgColor
+        ]
+        headerScrimGradient.startPoint = CGPoint(x: 0.5, y: 0.0)
+        headerScrimGradient.endPoint = CGPoint(x: 0.5, y: 1.0)
+        headerScrimView.layer.addSublayer(headerScrimGradient)
+        self.view.addSubview(headerScrimView)
+
+        NSLayoutConstraint.activate([
+            headerScrimView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            headerScrimView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            headerScrimView.bottomAnchor.constraint(equalTo: backgroundImageView.bottomAnchor),
+            headerScrimView.heightAnchor.constraint(equalToConstant: 300),
+        ])
+
         self.view.addSubview(scrollView)
 
         scrollView.addSubview(whiteSheetBackground)
@@ -1234,7 +1245,9 @@ final class EventDetailControllerNode: ASDisplayNode {
             whiteSheetBackground.topAnchor.constraint(equalTo: spacerView.topAnchor),
             whiteSheetBackground.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
             whiteSheetBackground.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            whiteSheetBackground.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: 1000)
+            // До низа контента, а не фиксированный запас +1000: иначе при высоком
+            // контенте под ним просвечивала обложка (гигантский кусок фото внизу карточки).
+            whiteSheetBackground.bottomAnchor.constraint(equalTo: contentViewStack.bottomAnchor)
         ])
     }
 
@@ -2120,7 +2133,7 @@ final class EventDetailControllerNode: ASDisplayNode {
         navigationBarTitleHeightConstraint = scrollView.topAnchor.constraint(equalTo: self.view.topAnchor, constant: navigationBarHeight)
         navigationBarTitleHeightConstraint.isActive = true
         
-        applyGradientBlurMask()
+        applyHeaderScrim()
         updateNavBarBlurMask()
         // Панели доп. фото скрыты (паритет с Android 34649ba7c) — пересчёт высот грида не нужен.
         
@@ -2246,18 +2259,15 @@ extension EventDetailControllerNode: UIScrollViewDelegate {
         updateNavigationBarTitleVisibility()
     }
 
-    private func applyGradientBlurMask() {
-        let blurHeight = blurredHeaderImageView.bounds.height
-        guard blurHeight > 0 else { return }
-        
-        let gradientLayer = CAGradientLayer()
-        gradientLayer.frame = blurredHeaderImageView.bounds
-        let fadeDistance: CGFloat = 60.0
-        let fadeLocation = min(1.0, fadeDistance / blurHeight)
-        
-        gradientLayer.colors = [UIColor.clear.cgColor, UIColor.white.cgColor]
-        gradientLayer.locations = [0.0, NSNumber(value: Double(fadeLocation))]
-        blurredHeaderImageView.layer.mask = gradientLayer
+    /// Обновляет фрейм градиента-скрима шапки (вызывается из layout/containerLayoutUpdated).
+    private func applyHeaderScrim() {
+        let bounds = headerScrimView.bounds
+        guard bounds.height > 0 else { return }
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        headerScrimGradient.frame = bounds
+        CATransaction.commit()
     }
 
     private func updateNavBarBlurMask() {
