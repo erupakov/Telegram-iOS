@@ -1105,6 +1105,16 @@ final class CreateEventNode: ASDisplayNode {
         step1StackView.addArrangedSubview(dateTimeRow)
         dateTimeRow.heightAnchor.constraint(equalToConstant: 68).isActive = true
 
+        // Дата окончания приема заявок — сразу после даты/времени начала мероприятия.
+        let deadlineRow = UIStackView()
+        deadlineRow.axis = .horizontal
+        deadlineRow.spacing = 12
+        deadlineRow.distribution = .fillEqually
+        deadlineRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineDate, inputView: deadlineDate))
+        deadlineRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineTime, inputView: deadlineTime))
+        step1StackView.addArrangedSubview(deadlineRow)
+        deadlineRow.heightAnchor.constraint(equalToConstant: 68).isActive = true
+
         let dateToTimeRow = UIStackView()
         dateToTimeRow.axis = .horizontal
         dateToTimeRow.spacing = 12
@@ -1176,29 +1186,6 @@ final class CreateEventNode: ASDisplayNode {
     
     private func buildStep3() {
         
-        let dateTimeRowContainer = UIView()
-        dateTimeRowContainer.translatesAutoresizingMaskIntoConstraints = false
-        
-        let dateTimeRow = UIStackView()
-        dateTimeRow.translatesAutoresizingMaskIntoConstraints = false
-        dateTimeRow.axis = .horizontal
-        dateTimeRow.spacing = 12
-        dateTimeRow.distribution = .fillEqually
-        
-        dateTimeRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineDate, inputView: deadlineDate))
-        dateTimeRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineTime, inputView: deadlineTime))
-        
-        dateTimeRowContainer.addSubview(dateTimeRow)
-        step3StackView.addArrangedSubview(dateTimeRowContainer)
-        NSLayoutConstraint.activate([
-            dateTimeRow.trailingAnchor.constraint(equalTo: dateTimeRowContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
-            dateTimeRow.leadingAnchor.constraint(equalTo: dateTimeRowContainer.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
-            dateTimeRow.bottomAnchor.constraint(equalTo: dateTimeRowContainer.bottomAnchor),
-            dateTimeRow.topAnchor.constraint(equalTo: dateTimeRowContainer.topAnchor),
-            dateTimeRow.heightAnchor.constraint(equalToConstant: 68),
-        ])
-        
-
         let paidEventSwitchContainer = UIView()
         paidEventSwitchContainer.translatesAutoresizingMaskIntoConstraints = false
         let paidEventSwitchUI = makeSwitchRow(title: DivoStrings.paidEvent, uiSwitch: paidEventSwitch)
@@ -1974,7 +1961,6 @@ final class CreateEventNode: ASDisplayNode {
             maxParticipants = 100
         }
 
-        applyDefaultRange(range: &selectedAge, defaultRange: 16...70, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedHeight, defaultRange: 140...210, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedBust, defaultRange: 65...127, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedWaist, defaultRange: 50...120, overrideExisting: overrideExisting)
@@ -3101,25 +3087,23 @@ final class CreateEventNode: ASDisplayNode {
                       let end = combinedTimestamp(date: eventDateToInt, time: eventTimeToInt) else { return false }
                 return end >= start
             }()
-            let hasCountry = cityId != nil && !cityId!.isEmpty
+            let hasCountry = countryId != nil && !countryId!.isEmpty
+            let hasCity = cityId != nil && !cityId!.isEmpty
+            let hasAddress = !trimmedEventAddress.isEmpty
+            let hasDeadlineDate = deadlineDateInt > 0
+            let hasDeadlineTime = deadlineTimeInt > 0
             
-            isValid = hasPhoto && hasEventType && hasName && hasDesc && hasDate && hasTime && hasEndDate && hasEndTime && isEndNotBeforeStart && hasCountry
+            isValid = hasPhoto && hasEventType && hasName && hasDesc && hasDate && hasTime && hasEndDate && hasEndTime && isEndNotBeforeStart && hasCountry && hasCity && hasAddress && hasDeadlineDate && hasDeadlineTime
             
         case 2:
-            // Пустой массив тоже валиден — означает выбор мастер-пункта «Все»
-            // (см. семантику FilterOptionsController). Невалидно только nil — когда
-            // пользователь ни разу не открывал picker.
-            let hasRoles = whoCanApplyIds != nil
-            let hasMaxParticipants = maxParticipants != nil
+            // На шаге 2 обязательны только гендер (target gender) и возраст;
+            // роли, лимит участников, требования и остальные параметры — опциональны.
+            let hasGender = targetGenderId != nil && !(targetGenderId?.isEmpty ?? true)
+            let hasAge = selectedAge.map { $0.lowerBound > 0 && $0.upperBound > 0 } ?? false
             
-            let reqText = requirementsTextField.textView.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let hasReq = !reqText.isEmpty && reqText != DivoStrings.placeholderRequirementsCreateEvent
-            
-            isValid = hasRoles && hasMaxParticipants && hasReq
+            isValid = hasGender && hasAge
             
         case 3:
-            let hasDate = deadlineDateInt > 0
-            let hasTime = deadlineTimeInt > 0
             var hasRate = true
             
             rateTimeRowContainer.isHidden = !paidEventSwitch.isOn
@@ -3129,7 +3113,7 @@ final class CreateEventNode: ASDisplayNode {
             
             // Панели доп. фото скрыты (паритет с Android 34649ba7c): обложка обязательна
             // на шаге 1, доп. фото не требуются.
-            isValid = hasDate && hasTime && hasRate && self.hasChanges
+            isValid = hasRate && self.hasChanges
             
         default:
             isValid = true
