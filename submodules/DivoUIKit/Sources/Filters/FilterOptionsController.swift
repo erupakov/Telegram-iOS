@@ -28,6 +28,10 @@ public final class FilterOptionsController: UIViewController {
    
     public var onSave: (([FilterOptionItem]) -> Void)?
 
+    /// Хук для зависимых мультиселектов: получает id нажатого пункта и текущий выбор,
+    /// возвращает новый набор (например, «роль → все подроли»).
+    public var selectionTransform: ((String, Set<String>) -> Set<String>)?
+
     private let navigationBar = DivoNavigationBar()
 
     private let scrollView: UIScrollView = {
@@ -397,6 +401,9 @@ public final class FilterOptionsController: UIViewController {
             }
         } else {
             selectedOptionIds = [option.id]
+        }
+        if isMultiSelect, let selectionTransform = self.selectionTransform {
+            selectedOptionIds = selectionTransform(option.id, selectedOptionIds)
         }
         reloadOptions()
     }

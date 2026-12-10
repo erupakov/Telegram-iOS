@@ -279,11 +279,7 @@ final class CreateEventNode: ASDisplayNode {
     private let whoCanApplyDropdown = FilterRowView(title: DivoStrings.whoCanApply + " *")
     private var whoCanApplyIds: [String]?
     private var whoCanApplyTitles: [String]?
-    var roleOptions: [FilterOptionItem] = [
-        FilterOptionItem(id: "all", title: DivoStrings.feedSearchAllRoles),
-        FilterOptionItem(id: "model", title: DivoStrings.debugModel),
-        FilterOptionItem(id: "new_face", title: DivoStrings.debugNewTalent)
-    ]
+    var roleOptions: [FilterOptionItem] = DivoEventRoles.options
 
     /// Сопоставляет выбранные ID с их локализованными названиями (Titles) для отображения в интерфейсе.
     /// Если список пуст (выбрано «Все»), возвращает название первого мастер-пункта.
@@ -336,6 +332,7 @@ final class CreateEventNode: ASDisplayNode {
         title: String,
         options: [FilterOptionItem],
         currentIds: [String]?,
+        selectionTransform: ((String, Set<String>) -> Set<String>)? = nil,
         bind: @escaping ([String], [String]) -> Void
     ) {
         self.view.endEditing(true)
@@ -370,6 +367,7 @@ final class CreateEventNode: ASDisplayNode {
             bind(ids, titles)
             self.updateDropdownsUI()
         }
+        vc.selectionTransform = selectionTransform
         presentSheet(vc)
     }
     
@@ -2853,13 +2851,21 @@ final class CreateEventNode: ASDisplayNode {
     }
     
     @objc private func roleTapped() {
+        let displayIds = whoCanApplyIds.map { DivoEventRoles.expandedSelection($0) }
         presentMultiSelectFilter(
             title: DivoStrings.whoCanApply,
             options: roleOptions,
-            currentIds: whoCanApplyIds
-        ) { [weak self] ids, titles in
-            self?.whoCanApplyIds = ids
-            self?.whoCanApplyTitles = titles
+            currentIds: displayIds,
+            selectionTransform: DivoEventRoles.transformSelection
+        ) { [weak self] ids, _ in
+            guard let self else { return }
+            let normalized = DivoEventRoles.normalizedSelection(ids)
+            self.whoCanApplyIds = normalized
+            if normalized.isEmpty {
+                self.whoCanApplyTitles = [DivoStrings.feedSearchAllRoles]
+            } else {
+                self.whoCanApplyTitles = normalized.compactMap { DivoEventRoles.title(for: $0) }
+            }
         }
     }
     

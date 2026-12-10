@@ -249,18 +249,16 @@ public final class EventApplyConfirmationController: TelegramBaseController {
         if let requiredRoles = eventAttrs?.role, !requiredRoles.isEmpty,
            let userRoleId = user.role {
             
-            let roleOptions: [FilterOptionItem] = [
-                FilterOptionItem(id: "model", title: DivoStrings.debugModel),
-                FilterOptionItem(id: "new_face", title: DivoStrings.debugNewTalent)
-            ]
+            let isMatched = DivoEventRoles.matches(
+                requiredIds: requiredRoles,
+                userRole: userRoleId,
+                userSubrole: user.subrole
+            )
             
-            let isMatched = requiredRoles.contains { $0.lowercased() == userRoleId.lowercased() }
-            
-            let requiredTitles = requiredRoles.compactMap { roleId in
-                roleOptions.first(where: { $0.id == roleId })?.title
-            }.joined(separator: ", ")
-            
-            let userRoleTitle = roleOptions.first(where: { $0.id == userRoleId })?.title ?? userRoleId
+            let requiredTitles = DivoEventRoles.displayValue(requiredRoles)
+            let userRoleTitle = DivoEventRoles.title(for: user.subrole ?? "")
+                ?? DivoEventRoles.title(for: userRoleId)
+                ?? userRoleId
             
             matches.append(ParameterMatch(
                 title: DivoStrings.debugRole,
