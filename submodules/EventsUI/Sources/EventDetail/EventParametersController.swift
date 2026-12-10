@@ -22,7 +22,8 @@ public final class EventParametersController: TelegramBaseController {
     private let appearance: [AppearanceAttribute]
     private let ndaRequired: Bool?
 
-    public init(context: AccountContext, appearance: [AppearanceAttribute], ndaRequired: Bool?) {
+    // AppearanceAttribute — internal-тип модуля, поэтому init не может быть public.
+    init(context: AccountContext, appearance: [AppearanceAttribute], ndaRequired: Bool?) {
         self.context = context
         self.appearance = appearance
         self.ndaRequired = ndaRequired
