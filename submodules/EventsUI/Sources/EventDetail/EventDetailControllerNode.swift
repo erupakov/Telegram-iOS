@@ -1648,14 +1648,7 @@ final class EventDetailControllerNode: ASDisplayNode {
         var items: [AppearanceAttribute] = []
 
         if let roles = attributes?.role {
-            let roleOptions: [FilterOptionItem] = [
-                FilterOptionItem(id: "model", title: DivoStrings.debugModel),
-                FilterOptionItem(id: "new_face", title: DivoStrings.debugNewTalent)
-            ]
-            
-            let rolesTitles = roles.compactMap { roleId in
-                roleOptions.first(where: { $0.id == roleId })?.title
-            }.joined(separator: ", ")
+            let rolesTitles = roles.compactMap { DivoEventRoles.title(for: $0) }.joined(separator: ", ")
             
             if !rolesTitles.isEmpty {
                 items.append(.init(title: DivoStrings.debugRole, value: rolesTitles))
@@ -2022,14 +2015,7 @@ final class EventDetailControllerNode: ASDisplayNode {
         // Параметры
         var attrs: [AppearanceAttribute] = []
         if let roles = data.request.role {
-            let roleOptions: [FilterOptionItem] = [
-                FilterOptionItem(id: "model", title: DivoStrings.debugModel),
-                FilterOptionItem(id: "new_face", title: DivoStrings.debugNewTalent)
-            ]
-            
-            let rolesTitles = roles.compactMap { roleId in
-                roleOptions.first(where: { $0.id == roleId })?.title
-            }.joined(separator: ", ")
+            let rolesTitles = roles.compactMap { DivoEventRoles.title(for: $0) }.joined(separator: ", ")
             
             if !rolesTitles.isEmpty {
                 attrs.append(.init(title: DivoStrings.debugRole, value: rolesTitles))
