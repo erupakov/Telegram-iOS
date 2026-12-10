@@ -67,13 +67,19 @@ public final class DivoRemoteFeatureFlags: DivoFeatureFlags {
             for entry in response.data ?? [] {
                 updated[entry.feature] = entry.flag
             }
-            self.lock.lock()
-            self.values = updated
-            self.lock.unlock()
+            self.store(updated)
             UserDefaults.standard.set(updated, forKey: Self.cacheKey)
             divoLog("DivoRemoteFeatureFlags: \(updated.count) flags loaded", level: .info)
         } catch {
             divoLog("DivoRemoteFeatureFlags refresh failed: \(error)", level: .error)
         }
+    }
+
+    /// Синхронная запись под локом: Swift 6 запрещает lock()/unlock()
+    /// в async-контексте (noasync), поэтому критическая секция живёт в sync-методе.
+    private func store(_ updated: [String: Int]) {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        self.values = updated
     }
 }
