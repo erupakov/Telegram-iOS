@@ -28,6 +28,9 @@ public final class EventDetailController: TelegramBaseController {
     private let getEventDisposable = MetaDisposable()
     private var eventId: Int?
     private var eventData: EventFullDetailData?
+    private var currentIsFavourite = false
+    private var currentFavoritesCount = 0
+    private var isFavouriteRequestInFlight = false
     private let context: AccountContext
     private let isMyEvent: Bool?
     private let isAgency: Bool?
@@ -388,6 +391,8 @@ public final class EventDetailController: TelegramBaseController {
                 await MainActor.run {
                     self.eventData = item
                     self.eventId = item.id
+                    self.currentIsFavourite = item.isFavourite ?? false
+                    self.currentFavoritesCount = item.favoritesCount ?? 0
                     self.controllerNode.updateEventData(item)
                     self.controllerNode.updateGallery(self.currentGalleryPhotos) // Отдаем фото в Node
                 }
@@ -488,8 +493,37 @@ public final class EventDetailController: TelegramBaseController {
     }
 
     private func bookmarkPressed() {
-        // TODO DIVO: реализовать сохранение события в избранное (REST endpoint + состояние кнопки)
-        divoLog("Bookmark button pressed")
+        guard !isPreviewMode, isMyEvent != true, let eventId = eventId, !isFavouriteRequestInFlight else { return }
+
+        let previousIsFavourite = currentIsFavourite
+        let previousCount = currentFavoritesCount
+        let newIsFavourite = !previousIsFavourite
+        let newCount = max(0, previousCount + (newIsFavourite ? 1 : -1))
+
+        // Оптимистично переключаем закладку — сервер подтвердит или откатим при ошибке.
+        currentIsFavourite = newIsFavourite
+        currentFavoritesCount = newCount
+        controllerNode.updateFavouriteState(isFavourite: newIsFavourite, favoritesCount: newCount)
+
+        isFavouriteRequestInFlight = true
+        let path = newIsFavourite ? "/event/\(eventId)/set-favourite" : "/event/\(eventId)/drop-favourite"
+        divoTrack(.eventFavoriteToggled(eventId: Int64(eventId), isFavorite: newIsFavourite))
+
+        Task { @MainActor in
+            do {
+                _ = try await DivoAPIClient.shared.requestRawData(path: path, method: "POST")
+                isFavouriteRequestInFlight = false
+                onEventModified?()
+            } catch {
+                isFavouriteRequestInFlight = false
+                currentIsFavourite = previousIsFavourite
+                currentFavoritesCount = previousCount
+                controllerNode.updateFavouriteState(isFavourite: previousIsFavourite, favoritesCount: previousCount)
+                let userMsg = (error as? DivoAPIError)?.userFacingMessage ?? DivoStrings.savedProfilesLoadFailed
+                controllerNode.showSnackbar(message: userMsg, style: .error)
+                divoLog("[DivoAPI] favourite toggle error: \(error)", level: .error)
+            }
+        }
     }
 
     private func applyPressed() {

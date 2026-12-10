@@ -3,11 +3,18 @@ import Display
 import DivoCore
 import DivoUIKit
 
-/// Шторка «Сохранённые профили»: список подписок (following) с переходом в публичный профиль.
-/// Данные — `POST /follower/following`, пагинация по мере скролла.
+/// Шторка «Сохраненные»: две вкладки — подписки (following) и сохранённые кастинги (favourite events).
+/// Профили — `POST /follower/following`, кастинги — `POST /event/list` с `favourite: true`.
+/// Пагинация у каждой вкладки своя, состояния загрузки/пустоты/ошибки независимы.
 final class DivoSavedProfilesSheetController: UIViewController {
 
     var onProfileSelected: ((FollowingUser) -> Void)?
+    var onEventSelected: ((Int) -> Void)?
+
+    private enum Tab: Int {
+        case profiles = 0
+        case castings = 1
+    }
 
     private enum Phase: Equatable {
         case loading
@@ -16,17 +23,38 @@ final class DivoSavedProfilesSheetController: UIViewController {
         case failed(networkError: Bool)
     }
 
-    private let pageLimit = 30
+    private struct ProfilesState {
+        var items: [FollowingUser] = []
+        var offset = 0
+        var canLoadMore = true
+        var isLoadingPage = false
+        var isLoaded = false
+        var phase: Phase = .loading
+    }
 
-    private var items: [FollowingUser] = []
-    private var offset = 0
-    private var canLoadMore = true
-    private var isLoadingPage = false
-    private var currentTask: Task<Void, Never>?
+    private struct CastingsState {
+        var items: [EventListItem] = []
+        var offset = 0
+        var canLoadMore = true
+        var isLoadingPage = false
+        var isLoaded = false
+        var phase: Phase = .loading
+    }
 
-    private var phase: Phase = .loading {
-        didSet {
-            if oldValue != phase { applyState() }
+    private let profilesPageLimit = 30
+    // Бэкенд ограничивает /event/list двадцатью элементами на страницу.
+    private let castingsPageLimit = 20
+
+    private var activeTab: Tab = .profiles
+    private var profiles = ProfilesState()
+    private var castings = CastingsState()
+    private var profilesTask: Task<Void, Never>?
+    private var castingsTask: Task<Void, Never>?
+
+    private var activePhase: Phase {
+        switch activeTab {
+        case .profiles: return profiles.phase
+        case .castings: return castings.phase
         }
     }
 
@@ -39,6 +67,11 @@ final class DivoSavedProfilesSheetController: UIViewController {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
+
+    private let segmentedControl = DivoSegmentedControl(titles: [
+        DivoStrings.savedTabProfiles,
+        DivoStrings.savedTabCastings
+    ])
 
     private let tableView: UITableView = {
         let tv = UITableView()
@@ -84,7 +117,8 @@ final class DivoSavedProfilesSheetController: UIViewController {
     required init?(coder: NSCoder) { fatalError() }
 
     deinit {
-        currentTask?.cancel()
+        profilesTask?.cancel()
+        castingsTask?.cancel()
     }
 
     override func viewDidLoad() {
@@ -97,16 +131,24 @@ final class DivoSavedProfilesSheetController: UIViewController {
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(DivoSavedProfileCell.self, forCellReuseIdentifier: DivoSavedProfileCell.reuseId)
+        tableView.register(DivoSavedEventCell.self, forCellReuseIdentifier: DivoSavedEventCell.reuseId)
+
+        segmentedControl.onTabSelected = { [weak self] index in
+            self?.switchTab(index)
+        }
 
         applyState()
-        loadFirstPage()
+        loadProfilesFirstPage()
     }
 
     private func setupUI() {
         view.addSubview(titleLabel)
+        view.addSubview(segmentedControl)
         view.addSubview(tableView)
         view.addSubview(loader)
         view.addSubview(statusLabel)
+
+        segmentedControl.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: DivoDesignTokens.Spacing.l),
@@ -114,7 +156,12 @@ final class DivoSavedProfilesSheetController: UIViewController {
             titleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
             titleLabel.heightAnchor.constraint(greaterThanOrEqualToConstant: 30),
 
-            tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: DivoDesignTokens.Spacing.m),
+            segmentedControl.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: DivoDesignTokens.Spacing.m),
+            segmentedControl.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
+            segmentedControl.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
+            segmentedControl.heightAnchor.constraint(equalToConstant: 32),
+
+            tableView.topAnchor.constraint(equalTo: segmentedControl.bottomAnchor, constant: DivoDesignTokens.Spacing.m),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -129,10 +176,24 @@ final class DivoSavedProfilesSheetController: UIViewController {
         ])
     }
 
+    // MARK: - Tabs
+
+    private func switchTab(_ index: Int) {
+        guard let tab = Tab(rawValue: index), tab != activeTab else { return }
+        activeTab = tab
+        tableView.reloadData()
+
+        if tab == .castings && !castings.isLoaded {
+            loadCastingsFirstPage()
+        } else {
+            applyState()
+        }
+    }
+
     // MARK: - State
 
     private func applyState() {
-        switch phase {
+        switch activePhase {
         case .loading:
             loader.startAnimating()
             tableView.isHidden = true
@@ -145,7 +206,7 @@ final class DivoSavedProfilesSheetController: UIViewController {
             loader.stopAnimating()
             tableView.isHidden = true
             statusLabel.isHidden = false
-            statusLabel.text = DivoStrings.savedProfilesEmpty
+            statusLabel.text = activeTab == .profiles ? DivoStrings.savedProfilesEmpty : DivoStrings.savedCastingsEmpty
         case let .failed(networkError):
             loader.stopAnimating()
             tableView.isHidden = true
@@ -154,54 +215,133 @@ final class DivoSavedProfilesSheetController: UIViewController {
         }
     }
 
-    // MARK: - Loading
+    // MARK: - Profiles loading
 
-    private func loadFirstPage() {
-        currentTask?.cancel()
-        offset = 0
-        items = []
-        canLoadMore = true
-        isLoadingPage = false
-        tableView.reloadData()
-        phase = .loading
-        fetchNextPage(isFirstPage: true)
+    private func loadProfilesFirstPage() {
+        profilesTask?.cancel()
+        profiles = ProfilesState()
+        if activeTab == .profiles {
+            tableView.reloadData()
+        }
+        applyState()
+        fetchProfilesNextPage(isFirstPage: true)
     }
 
-    private func fetchNextPage(isFirstPage: Bool) {
-        guard !isLoadingPage, canLoadMore else { return }
-        isLoadingPage = true
+    private func fetchProfilesNextPage(isFirstPage: Bool) {
+        guard !profiles.isLoadingPage, profiles.canLoadMore else { return }
+        profiles.isLoadingPage = true
 
-        currentTask = Task { @MainActor in
+        profilesTask = Task { @MainActor in
             do {
-                let request = FollowingListRequest(offset: offset, limit: pageLimit)
+                let request = FollowingListRequest(offset: profiles.offset, limit: profilesPageLimit)
                 let response: FollowingResponse = try await DivoAPIClient.shared.request(
                     path: "/follower/following",
                     method: "POST",
                     body: request
                 )
-                guard !Task.isCancelled else { return }
-                isLoadingPage = false
+                guard !Task.isCancelled else {
+                    profiles.isLoadingPage = false
+                    return
+                }
+                profiles.isLoadingPage = false
 
                 let newItems = response.data.items
-                items.append(contentsOf: newItems)
-                offset += newItems.count
-                canLoadMore = newItems.count == pageLimit
-                tableView.reloadData()
-                phase = items.isEmpty ? .empty : .content
+                profiles.items.append(contentsOf: newItems)
+                profiles.offset += newItems.count
+                profiles.canLoadMore = newItems.count == profilesPageLimit
+                profiles.isLoaded = true
+                profiles.phase = profiles.items.isEmpty ? .empty : .content
+
+                if activeTab == .profiles {
+                    tableView.reloadData()
+                    applyState()
+                }
             } catch {
-                if Task.isCancelled { return }
-                isLoadingPage = false
-                handleLoadError(error, isFirstPage: isFirstPage)
+                if Task.isCancelled {
+                    profiles.isLoadingPage = false
+                    return
+                }
+                profiles.isLoadingPage = false
+                profiles.isLoaded = true
+                handleLoadError(error, isFirstPage: isFirstPage, tab: .profiles)
             }
         }
     }
 
-    private func handleLoadError(_ error: Error, isFirstPage: Bool) {
+    // MARK: - Castings loading
+
+    private func loadCastingsFirstPage() {
+        castingsTask?.cancel()
+        castings = CastingsState()
+        if activeTab == .castings {
+            tableView.reloadData()
+        }
+        applyState()
+        fetchCastingsNextPage(isFirstPage: true)
+    }
+
+    private func fetchCastingsNextPage(isFirstPage: Bool) {
+        guard !castings.isLoadingPage, castings.canLoadMore else { return }
+        castings.isLoadingPage = true
+
+        castingsTask = Task { @MainActor in
+            do {
+                let request = EventListRequest(
+                    offset: castings.offset,
+                    limit: castingsPageLimit,
+                    creatorId: nil,
+                    favourite: true
+                )
+                let response: EventListResponse = try await DivoAPIClient.shared.request(
+                    path: "/event/list",
+                    method: "POST",
+                    body: request
+                )
+                guard !Task.isCancelled else {
+                    castings.isLoadingPage = false
+                    return
+                }
+                castings.isLoadingPage = false
+
+                let newItems = response.data.items
+                castings.items.append(contentsOf: newItems)
+                castings.offset += newItems.count
+                castings.canLoadMore = newItems.count == castingsPageLimit
+                castings.isLoaded = true
+                castings.phase = castings.items.isEmpty ? .empty : .content
+
+                if activeTab == .castings {
+                    tableView.reloadData()
+                    applyState()
+                }
+            } catch {
+                if Task.isCancelled {
+                    castings.isLoadingPage = false
+                    return
+                }
+                castings.isLoadingPage = false
+                castings.isLoaded = true
+                handleLoadError(error, isFirstPage: isFirstPage, tab: .castings)
+            }
+        }
+    }
+
+    // MARK: - Errors
+
+    private func handleLoadError(_ error: Error, isFirstPage: Bool, tab: Tab) {
         let userMsg = (error as? DivoAPIError)?.userFacingMessage ?? DivoStrings.savedProfilesLoadFailed
         // Ошибка первой страницы — целиком failed-состояние с persistent-снекбаром; ошибка
         // догрузки не прячет уже показанный список (CODE_REVIEW §6) — транзиентный снекбар.
         if isFirstPage {
-            phase = .failed(networkError: isNetworkError(error))
+            switch tab {
+            case .profiles:
+                profiles.phase = .failed(networkError: isNetworkError(error))
+            case .castings:
+                castings.phase = .failed(networkError: isNetworkError(error))
+            }
+            if activeTab == tab {
+                applyState()
+            }
         }
         snackbar.show(
             in: view,
@@ -212,10 +352,15 @@ final class DivoSavedProfilesSheetController: UIViewController {
             retryTitle: DivoStrings.retry,
             retryAction: { [weak self] in
                 guard let self else { return }
-                if isFirstPage {
-                    self.loadFirstPage()
-                } else {
-                    self.fetchNextPage(isFirstPage: false)
+                switch (tab, isFirstPage) {
+                case (.profiles, true):
+                    self.loadProfilesFirstPage()
+                case (.profiles, false):
+                    self.fetchProfilesNextPage(isFirstPage: false)
+                case (.castings, true):
+                    self.loadCastingsFirstPage()
+                case (.castings, false):
+                    self.fetchCastingsNextPage(isFirstPage: false)
                 }
             },
             persistent: isFirstPage
@@ -229,10 +374,19 @@ final class DivoSavedProfilesSheetController: UIViewController {
         return false
     }
 
+    // MARK: - Selection
+
     private func handleSelection(_ user: FollowingUser) {
-        currentTask?.cancel()
+        profilesTask?.cancel()
         dismiss(animated: true) { [weak self] in
             self?.onProfileSelected?(user)
+        }
+    }
+
+    private func handleEventSelection(_ event: EventListItem) {
+        castingsTask?.cancel()
+        dismiss(animated: true) { [weak self] in
+            self?.onEventSelected?(event.id)
         }
     }
 }
@@ -242,13 +396,25 @@ final class DivoSavedProfilesSheetController: UIViewController {
 extension DivoSavedProfilesSheetController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return items.count
+        switch activeTab {
+        case .profiles:
+            return profiles.items.count
+        case .castings:
+            return castings.items.count
+        }
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: DivoSavedProfileCell.reuseId, for: indexPath) as! DivoSavedProfileCell
-        cell.configure(with: items[indexPath.row])
-        return cell
+        switch activeTab {
+        case .profiles:
+            let cell = tableView.dequeueReusableCell(withIdentifier: DivoSavedProfileCell.reuseId, for: indexPath) as! DivoSavedProfileCell
+            cell.configure(with: profiles.items[indexPath.row])
+            return cell
+        case .castings:
+            let cell = tableView.dequeueReusableCell(withIdentifier: DivoSavedEventCell.reuseId, for: indexPath) as! DivoSavedEventCell
+            cell.configure(with: castings.items[indexPath.row])
+            return cell
+        }
     }
 
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
@@ -257,17 +423,29 @@ extension DivoSavedProfilesSheetController: UITableViewDataSource, UITableViewDe
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
-        handleSelection(items[indexPath.row])
+        switch activeTab {
+        case .profiles:
+            handleSelection(profiles.items[indexPath.row])
+        case .castings:
+            handleEventSelection(castings.items[indexPath.row])
+        }
     }
 
     func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
-        if indexPath.row >= items.count - 3 {
-            fetchNextPage(isFirstPage: false)
+        switch activeTab {
+        case .profiles:
+            if indexPath.row >= profiles.items.count - 3 {
+                fetchProfilesNextPage(isFirstPage: false)
+            }
+        case .castings:
+            if indexPath.row >= castings.items.count - 4 {
+                fetchCastingsNextPage(isFirstPage: false)
+            }
         }
     }
 }
 
-// MARK: - Cell
+// MARK: - Profile cell
 
 private final class DivoSavedProfileCell: UITableViewCell {
 
@@ -346,6 +524,126 @@ private final class DivoSavedProfileCell: UITableViewCell {
         } else {
             avatarView.image = placeholder
         }
+    }
+
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {
+        super.setHighlighted(highlighted, animated: animated)
+        applyDivoListHighlight(highlighted)
+    }
+}
+
+// MARK: - Saved casting cell
+
+private final class DivoSavedEventCell: UITableViewCell {
+
+    static let reuseId = "DivoSavedEventCell"
+
+    private static let coverSize: CGFloat = 52
+
+    private let coverView: UIImageView = {
+        let iv = UIImageView()
+        iv.contentMode = .scaleAspectFill
+        iv.clipsToBounds = true
+        iv.layer.cornerRadius = 8
+        iv.backgroundColor = DivoColorPalette.imagePlaceholderDark
+        iv.translatesAutoresizingMaskIntoConstraints = false
+        return iv
+    }()
+
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.font = Font.semibold(16)
+        label.textColor = DivoColorPalette.primaryText
+        label.numberOfLines = 1
+        label.lineBreakMode = .byTruncatingTail
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    private let subtitleLabel: UILabel = {
+        let label = UILabel()
+        label.font = Font.regular(13)
+        label.textColor = DivoColorPalette.secondaryText
+        label.numberOfLines = 1
+        label.lineBreakMode = .byTruncatingTail
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+
+        selectionStyle = .none
+        backgroundColor = .clear
+
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
+        textStack.axis = .vertical
+        textStack.spacing = 4
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+
+        contentView.addSubview(coverView)
+        contentView.addSubview(textStack)
+
+        NSLayoutConstraint.activate([
+            coverView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
+            coverView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            coverView.widthAnchor.constraint(equalToConstant: Self.coverSize),
+            coverView.heightAnchor.constraint(equalToConstant: Self.coverSize),
+
+            textStack.leadingAnchor.constraint(equalTo: coverView.trailingAnchor, constant: DivoDesignTokens.Spacing.s + 4),
+            textStack.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            textStack.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        coverView.cancelImageLoad()
+        coverView.image = nil
+        titleLabel.text = nil
+        subtitleLabel.text = nil
+    }
+
+    func configure(with event: EventListItem) {
+        titleLabel.text = event.title ?? ""
+
+        let dateText = Self.displayDate(event.date)
+        let cityText = event.address?.city?.name
+        subtitleLabel.text = [dateText, cityText]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+
+        let urlString = event.files?.first?.fullUrl
+            ?? event.displayOrganizer?.avatar?.fullUrl
+            ?? event.displayOrganizer?.photo?.fullUrl
+        let placeholder = DivoImage.emptyBackgroundEventSmall
+        if let url = CDNURLHelper.convertToCDNURL(urlString) {
+            coverView.loadImage(from: url, placeholder: placeholder)
+        } else {
+            coverView.image = placeholder
+        }
+    }
+
+    private static func displayDate(_ raw: String?) -> String? {
+        guard let raw, !raw.isEmpty else { return nil }
+        let normalized = raw.replacingOccurrences(of: " ", with: "T")
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        var date = parser.date(from: normalized)
+        if date == nil {
+            parser.dateFormat = "yyyy-MM-dd'T'HH:mm"
+            date = parser.date(from: normalized)
+        }
+        guard let date else { return nil }
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: DivoStrings.current.rawValue)
+        formatter.setLocalizedDateFormatFromTemplate("d MMM")
+        return formatter.string(from: date)
     }
 
     override func setHighlighted(_ highlighted: Bool, animated: Bool) {
