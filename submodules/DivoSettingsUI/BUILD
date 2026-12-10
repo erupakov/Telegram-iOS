@@ -20,6 +20,7 @@ swift_library(
         "//submodules/SettingsUI:SettingsUI",
         "//submodules/DivoCore:DivoCore",
         "//submodules/DivoUIKit:DivoUIKit",
+        "//submodules/EventsUI:EventsUI",
         "//submodules/ProfileScreenUI:ProfileScreenUI",
         "//submodules/OnboardingUI:OnboardingUI",
         "//submodules/PhoneNumberFormat:PhoneNumberFormat",

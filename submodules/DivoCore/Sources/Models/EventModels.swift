@@ -6,11 +6,14 @@ public struct EventListRequest: Encodable {
     public let offset: Int
     public let limit: Int
     public let creatorId: Int?
+    /// true — только события, сохранённые (избранные) текущим пользователем.
+    public let favourite: Bool?
 
-    public init(offset: Int, limit: Int, creatorId: Int?) {
+    public init(offset: Int, limit: Int, creatorId: Int?, favourite: Bool? = nil) {
         self.offset = offset
         self.limit = limit
         self.creatorId = creatorId
+        self.favourite = favourite
     }
 }
 

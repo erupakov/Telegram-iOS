@@ -10,6 +10,7 @@ import SettingsUI
 import AppBundle
 import DivoCore
 import DivoUIKit
+import EventsUI
 import ProfileScreenUI
 import OnboardingUI
 
@@ -252,6 +253,16 @@ public final class DivoSettingsController: TelegramBaseController {
             )
             let profileController = PublicProfileScreenController(context: self.context, model: profileModel)
             navigationController.pushViewController(profileController, animated: true)
+        }
+        sheet.onEventSelected = { [weak self, weak navigationController] eventId in
+            guard let self, let navigationController else { return }
+            let controller = EventDetailController(
+                context: self.context,
+                eventId: eventId,
+                isMyEvent: false,
+                isAgency: Role(apiRole: self.userDetailData?.role) == .agency
+            )
+            navigationController.pushViewController(controller, animated: true)
         }
         self.view.window?.rootViewController?.present(sheet, animated: true)
     }

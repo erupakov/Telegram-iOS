@@ -2151,6 +2151,12 @@ final class EventDetailControllerNode: ASDisplayNode {
     }
     
     
+    /// Оптимистичное обновление закладки и счётчика после set-favourite/drop-favourite.
+    func updateFavouriteState(isFavourite: Bool, favoritesCount: Int) {
+        savesView.setValue(Self.formatCount(favoritesCount))
+        savesView.setActive(isFavourite, animated: true)
+    }
+
     // MARK: - Actions
     
     @objc private func backTapped() { onBackTapped?() }
@@ -2216,9 +2222,9 @@ final class EventDetailControllerNode: ASDisplayNode {
     
     @objc private func likesViewDidTap() {}
     @objc private func viewsViewDidTap() {}
-    @objc private func savesViewDidTap() {}
+    @objc private func savesViewDidTap() { onBookmarkTapped?() }
     @objc private func likesPillTapped() {}
-    @objc private func savesPillTapped() {}
+    @objc private func savesPillTapped() { onBookmarkTapped?() }
     
     
     @objc private func editPreviewTapped() { onEditPreviewTapped?() }
