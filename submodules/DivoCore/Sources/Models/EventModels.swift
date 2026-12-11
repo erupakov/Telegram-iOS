@@ -220,6 +220,7 @@ public struct EventFullModelAttributes: Decodable {
     public let waist: EventFullRange?
     public let hips: EventFullRange?
     public let shoesSize: EventFullRange?
+    public let clothingSize: EventFullRange?
     public let hairColor: [EventFullIdTitle]?
     public let hairLength: [EventFullIdTitle]?
     public let eyeColor: [EventFullIdTitle]?
@@ -312,6 +313,7 @@ public struct CreateEventPreview: Codable {
     public let waist: EventRangeRequest?
     public let hips: EventRangeRequest?
     public let shoesSize: EventRangeRequest?
+    public let clothingSize: EventRangeRequest?
     public let hairColor: [String]?
     public let hairLength: [String]?
     public let eyeColor: [String]?
@@ -346,6 +348,7 @@ public struct CreateEventPreview: Codable {
         waist: EventRangeRequest?,
         hips: EventRangeRequest?,
         shoesSize: EventRangeRequest?,
+        clothingSize: EventRangeRequest?,
         hairColor: [String]?,
         hairLength: [String]?,
         eyeColor: [String]?,
@@ -379,6 +382,7 @@ public struct CreateEventPreview: Codable {
         self.waist = waist
         self.hips = hips
         self.shoesSize = shoesSize
+        self.clothingSize = clothingSize
         self.hairColor = hairColor
         self.hairLength = hairLength
         self.eyeColor = eyeColor
@@ -417,6 +421,7 @@ public struct CreateEventRequest: Codable {
     public let waist: EventRangeRequest?
     public let hips: EventRangeRequest?
     public let shoesSize: EventRangeRequest?
+    public let clothingSize: EventRangeRequest?
     public let hairColor: [Int]?
     public let hairLength: [Int]?
     public let eyeColor: [Int]?
@@ -453,6 +458,7 @@ public struct CreateEventRequest: Codable {
         waist: EventRangeRequest?,
         hips: EventRangeRequest?,
         shoesSize: EventRangeRequest?,
+        clothingSize: EventRangeRequest?,
         hairColor: [Int]?,
         hairLength: [Int]?,
         eyeColor: [Int]?,
@@ -486,6 +492,7 @@ public struct CreateEventRequest: Codable {
         self.waist = waist
         self.hips = hips
         self.shoesSize = shoesSize
+        self.clothingSize = clothingSize
         self.hairColor = hairColor
         self.hairLength = hairLength
         self.eyeColor = eyeColor

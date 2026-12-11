@@ -1694,6 +1694,10 @@ final class EventDetailControllerNode: ASDisplayNode {
             items.append(.init(title: DivoMeasuring.title(kind: .shoeSize), value: str))
         }
 
+        if let str = rangeString(from: attributes?.clothingSize?.from, to: attributes?.clothingSize?.to) {
+            items.append(.init(title: DivoStrings.clothingSize, value: str))
+        }
+
 
         if let hairColor = attributes?.hairColor {
             let hairColorTitles = hairColor.compactMap { $0.title }.joined(separator: ", ")
@@ -2049,6 +2053,9 @@ final class EventDetailControllerNode: ASDisplayNode {
         }
         if let str = previewRangeString(data.request.shoesSize, .shoeSize) {
             attrs.append(.init(title: DivoMeasuring.title(kind: .shoeSize), value: str))
+        }
+        if let str = rangeString(from: data.request.clothingSize?.from, to: data.request.clothingSize?.to) {
+            attrs.append(.init(title: DivoStrings.clothingSize, value: str))
         }
         if let hairColor = data.request.hairColor {
             let hairColorTitles = hairColor.compactMap( { String($0) } ).joined(separator: ", ")

@@ -371,7 +371,7 @@ final class CreateEventNode: ASDisplayNode {
         presentSheet(vc)
     }
     
-    private let maxParticipantsDropdown = FilterRowView(title: DivoStrings.maxParticipants + " *")
+    private let maxParticipantsDropdown = FilterRowView(title: DivoStrings.maxParticipants)
     private var maxParticipants: Int?
     
     private let requirementsTextField: DivoTextView
@@ -420,6 +420,15 @@ final class CreateEventNode: ASDisplayNode {
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
+
+    private let rateCurrencyFieldContainer: UIView = {
+        let view = UIView()
+        view.backgroundColor = DivoColorPalette.cardBackground
+        view.layer.cornerRadius = 23
+        view.layer.masksToBounds = false
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
     
     private let rateTextField: UITextField = {
         let field = UITextField()
@@ -459,14 +468,15 @@ final class CreateEventNode: ASDisplayNode {
 
     private var rateCurrency: DivoCurrency = .usd
 
-    private var rateTime = FilterRowView()
+    private var rateTime = FilterRowView(title: DivoStrings.paymentType)
     private var rateTimeId: String?
     private var rateTimeTitle: String = DivoStrings.ratePerHour
     var rateTimeOptions: [FilterOptionItem] = [
         FilterOptionItem(id: "1", title: DivoStrings.ratePerHour),
+        FilterOptionItem(id: "5", title: DivoStrings.ratePerShift),
         FilterOptionItem(id: "2", title: DivoStrings.ratePerDay),
-        FilterOptionItem(id: "3", title: DivoStrings.ratePerMonth),
-        FilterOptionItem(id: "4", title: DivoStrings.ratePerProject)
+        FilterOptionItem(id: "4", title: DivoStrings.ratePerProject),
+        FilterOptionItem(id: "6", title: DivoStrings.rateNegotiable)
     ]
 
     /// Локализованное название периода ставки по id; сервер присылает английский title.
@@ -541,6 +551,7 @@ final class CreateEventNode: ASDisplayNode {
     private var selectedWaist: ClosedRange<Double>?
     private var selectedHips: ClosedRange<Double>?
     private var selectedShoeSize: ClosedRange<Double>?
+    private var selectedClothingSize: ClosedRange<Double>?
     
     private var hairLengthDropdown = FilterRowView(title: DivoStrings.paramHairLength)
     private var hairLengthDropdownIds: [String]?
@@ -657,6 +668,7 @@ final class CreateEventNode: ASDisplayNode {
         let waist: ClosedRange<Double>?
         let hips: ClosedRange<Double>?
         let shoeSize: ClosedRange<Double>?
+        let clothingSize: ClosedRange<Double>?
         let hairLengthId: [Int]?
         let hairLengthTitle: [String]?
         let hairColorId: [Int]?
@@ -1103,16 +1115,6 @@ final class CreateEventNode: ASDisplayNode {
         step1StackView.addArrangedSubview(dateTimeRow)
         dateTimeRow.heightAnchor.constraint(equalToConstant: 68).isActive = true
 
-        // Дата окончания приема заявок — сразу после даты/времени начала мероприятия.
-        let deadlineRow = UIStackView()
-        deadlineRow.axis = .horizontal
-        deadlineRow.spacing = 12
-        deadlineRow.distribution = .fillEqually
-        deadlineRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineDate, inputView: deadlineDate))
-        deadlineRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineTime, inputView: deadlineTime))
-        step1StackView.addArrangedSubview(deadlineRow)
-        deadlineRow.heightAnchor.constraint(equalToConstant: 68).isActive = true
-
         let dateToTimeRow = UIStackView()
         dateToTimeRow.axis = .horizontal
         dateToTimeRow.spacing = 12
@@ -1123,6 +1125,16 @@ final class CreateEventNode: ASDisplayNode {
         step1StackView.addArrangedSubview(dateToTimeRow)
         dateToTimeRow.heightAnchor.constraint(equalToConstant: 68).isActive = true
 
+        // Дедлайн приема заявок — после времени завершения события (порядок из схемы шага 1).
+        let deadlineRow = UIStackView()
+        deadlineRow.axis = .horizontal
+        deadlineRow.spacing = 12
+        deadlineRow.distribution = .fillEqually
+        deadlineRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineDate, inputView: deadlineDate))
+        deadlineRow.addArrangedSubview(makeInputStack(title: DivoStrings.deadlineTime, inputView: deadlineTime))
+        step1StackView.addArrangedSubview(deadlineRow)
+        deadlineRow.heightAnchor.constraint(equalToConstant: 68).isActive = true
+
         step1StackView.addArrangedSubview(countryRow)
         countryRow.heightAnchor.constraint(equalToConstant: 48).isActive = true
         countryRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(countryTapped)))
@@ -1131,8 +1143,14 @@ final class CreateEventNode: ASDisplayNode {
         cityRow.heightAnchor.constraint(equalToConstant: 48).isActive = true
         cityRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(cityTapped)))
 
-        // Адрес проведения — опциональное свободное поле (паритет с Android: последним на шаге 1,
-        // после страны/города; в валидацию не входит).
+        // Адрес проведения — обязательное свободное поле (адрес или ссылка), последним на шаге 1.
+        let addressTitleLabel = UILabel()
+        addressTitleLabel.text = DivoStrings.eventAddressTitle
+        addressTitleLabel.font = Font.regular(14)
+        addressTitleLabel.textColor = DivoColorPalette.primaryText.withAlphaComponent(0.6)
+        step1StackView.addArrangedSubview(addressTitleLabel)
+        step1StackView.setCustomSpacing(6, after: addressTitleLabel)
+
         step1StackView.addArrangedSubview(eventAddressTextField.view)
         eventAddressTextField.view.heightAnchor.constraint(equalToConstant: 48).isActive = true
     }
@@ -1197,27 +1215,29 @@ final class CreateEventNode: ASDisplayNode {
             paidEventSwitchUI.topAnchor.constraint(equalTo: paidEventSwitchContainer.topAnchor),
         ])
 
-        let rateTimeRow = UIStackView()
-        rateTimeRow.axis = .horizontal
-        rateTimeRow.spacing = 12
-        rateTimeRow.distribution = .fillEqually
-        
+        let amountCurrencyRow = UIStackView()
+        amountCurrencyRow.axis = .horizontal
+        amountCurrencyRow.spacing = 12
+        amountCurrencyRow.distribution = .fillEqually
+
         rateFieldContainer.addSubview(rateTextField)
-        rateFieldContainer.addSubview(rateCurrencyControl)
+        rateCurrencyFieldContainer.addSubview(rateCurrencyControl)
         rateCurrencyControl.addSubview(rateCurrencyLabel)
         rateCurrencyControl.addSubview(rateCurrencyChevron)
         rateCurrencyControl.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(rateCurrencyTapped)))
-        
+
         NSLayoutConstraint.activate([
             rateFieldContainer.heightAnchor.constraint(equalToConstant: 46),
-            
+
             rateTextField.leadingAnchor.constraint(equalTo: rateFieldContainer.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
+            rateTextField.trailingAnchor.constraint(equalTo: rateFieldContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
             rateTextField.topAnchor.constraint(equalTo: rateFieldContainer.topAnchor),
             rateTextField.bottomAnchor.constraint(equalTo: rateFieldContainer.bottomAnchor),
-            
-            rateCurrencyControl.leadingAnchor.constraint(equalTo: rateTextField.trailingAnchor, constant: DivoDesignTokens.Spacing.xs),
-            rateCurrencyControl.trailingAnchor.constraint(equalTo: rateFieldContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
-            rateCurrencyControl.centerYAnchor.constraint(equalTo: rateTextField.centerYAnchor),
+
+            rateCurrencyFieldContainer.heightAnchor.constraint(equalToConstant: 46),
+            rateCurrencyControl.leadingAnchor.constraint(equalTo: rateCurrencyFieldContainer.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
+            rateCurrencyControl.trailingAnchor.constraint(equalTo: rateCurrencyFieldContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
+            rateCurrencyControl.centerYAnchor.constraint(equalTo: rateCurrencyFieldContainer.centerYAnchor),
             rateCurrencyControl.heightAnchor.constraint(equalToConstant: 24),
 
             rateCurrencyLabel.leadingAnchor.constraint(equalTo: rateCurrencyControl.leadingAnchor),
@@ -1229,22 +1249,24 @@ final class CreateEventNode: ASDisplayNode {
             rateCurrencyChevron.widthAnchor.constraint(equalToConstant: 10),
             rateCurrencyChevron.heightAnchor.constraint(equalToConstant: 6),
         ])
-        
+
+        amountCurrencyRow.addArrangedSubview(makeInputStack(title: DivoStrings.amount, inputView: rateFieldContainer))
+        amountCurrencyRow.addArrangedSubview(makeInputStack(title: DivoStrings.currency, inputView: rateCurrencyFieldContainer))
+        amountCurrencyRow.heightAnchor.constraint(equalToConstant: 68).isActive = true
+
         rateTime.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(rateTimeTapped)))
-        
-        rateTimeRow.addArrangedSubview(rateFieldContainer)
-        rateTimeRow.addArrangedSubview(rateTime)
-        rateTimeRow.heightAnchor.constraint(equalToConstant: 46).isActive = true
-        
-        let rateTimeRowhUI = makeInputStack(title: DivoStrings.rate, inputView: rateTimeRow)
-        rateTimeRowhUI.translatesAutoresizingMaskIntoConstraints = false
-        rateTimeRowContainer.addSubview(rateTimeRowhUI)
+
+        let paidFieldsStack = UIStackView(arrangedSubviews: [amountCurrencyRow, rateTime])
+        paidFieldsStack.axis = .vertical
+        paidFieldsStack.spacing = 12
+        paidFieldsStack.translatesAutoresizingMaskIntoConstraints = false
+        rateTimeRowContainer.addSubview(paidFieldsStack)
         step3StackView.addArrangedSubview(rateTimeRowContainer)
         NSLayoutConstraint.activate([
-            rateTimeRowhUI.trailingAnchor.constraint(equalTo: rateTimeRowContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
-            rateTimeRowhUI.leadingAnchor.constraint(equalTo: rateTimeRowContainer.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
-            rateTimeRowhUI.bottomAnchor.constraint(equalTo: rateTimeRowContainer.bottomAnchor),
-            rateTimeRowhUI.topAnchor.constraint(equalTo: rateTimeRowContainer.topAnchor),
+            paidFieldsStack.trailingAnchor.constraint(equalTo: rateTimeRowContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
+            paidFieldsStack.leadingAnchor.constraint(equalTo: rateTimeRowContainer.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
+            paidFieldsStack.bottomAnchor.constraint(equalTo: rateTimeRowContainer.bottomAnchor),
+            paidFieldsStack.topAnchor.constraint(equalTo: rateTimeRowContainer.topAnchor),
         ])
 
         let publicEventContainer = UIView()
@@ -1400,6 +1422,27 @@ final class CreateEventNode: ASDisplayNode {
                     )
                 }
             ),
+            AppearanceEditItem(
+                title: DivoStrings.clothingSize,
+                getValues: { [weak self] in
+                    guard let range = self?.selectedClothingSize else { return [] }
+                    let lower = Int(range.lowerBound)
+                    let upper = Int(range.upperBound)
+                    return [lower == upper ? "\(lower)" : "\(lower)-\(upper)"]
+                },
+                emptyTitle: DivoStrings.debugAny,
+                onTap: { [weak self] in
+                    self?.showRangeFilter(
+                        title: DivoStrings.clothingSize,
+                        currentRange: self?.selectedClothingSize,
+                        min: 34,
+                        max: 60,
+                        onUpdate: { newRange in
+                            self?.selectedClothingSize = newRange
+                        }
+                    )
+                }
+            ),
         ]
     }
     
@@ -1520,7 +1563,7 @@ final class CreateEventNode: ASDisplayNode {
         hairColorDropdown.setItems(hairColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
         eyeColorDropdown.setItems(eyeColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
         skinColorDropdown.setItems(skinColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
-        rateTime.setTitle(rateTimeTitle)
+        rateTime.setItems([rateTimeTitle], emptyTitle: DivoStrings.notSet)
         updateCurrencyUI()
         updateHeaderAndButton()
         validateCurrentStep()
@@ -1741,6 +1784,7 @@ final class CreateEventNode: ASDisplayNode {
             waist: selectedWaist,
             hips: selectedHips,
             shoeSize: selectedShoeSize,
+            clothingSize: selectedClothingSize,
             hairLengthId: resolvedSelection(hairLengthDropdownIds, options: hairLengthOptions)?.compactMap { Int($0) } ?? [],
             hairLengthTitle: hairLengthDropdownTitles,
             hairColorId: resolvedSelection(hairColorDropdownIds, options: hairColorOptions)?.compactMap { Int($0) } ?? [],
@@ -1959,11 +2003,18 @@ final class CreateEventNode: ASDisplayNode {
             maxParticipants = 100
         }
 
+        // «Гендер» по умолчанию — «Все» (без ограничения); в API уходит как nil.
+        if overrideExisting || targetGenderId == nil {
+            targetGenderId = DivoEventTargetGender.allId
+            targetGenderTitle = DivoEventTargetGender.title(for: DivoEventTargetGender.allId)
+        }
+
         applyDefaultRange(range: &selectedHeight, defaultRange: 140...210, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedBust, defaultRange: 65...127, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedWaist, defaultRange: 50...120, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedHips, defaultRange: 70...140, overrideExisting: overrideExisting)
         applyDefaultRange(range: &selectedShoeSize, defaultRange: 34...48, overrideExisting: overrideExisting)
+        applyDefaultRange(range: &selectedClothingSize, defaultRange: 34...60, overrideExisting: overrideExisting)
 
         updateDropdownsUI()
         updateAppearanceValues()
@@ -2211,6 +2262,7 @@ final class CreateEventNode: ASDisplayNode {
         var waistRange: EventRangeRequest?
         var hipsRange: EventRangeRequest?
         var shoesRange: EventRangeRequest?
+        var clothingRange: EventRangeRequest?
         let genders = resolvedSelection(genderDropdownIds, options: genderOptions)
         // Поле «Пол» убрано из UI: для новых событий шлём «все полы», для старых сохраняем загруженное значение
         let gendersForApi = genders ?? ["male", "female"]
@@ -2225,6 +2277,7 @@ final class CreateEventNode: ASDisplayNode {
         waistRange = EventRangeRequest(from: rangeFloat(selectedWaist?.lowerBound), to: rangeFloat(selectedWaist?.upperBound))
         hipsRange = EventRangeRequest(from: rangeFloat(selectedHips?.lowerBound), to: rangeFloat(selectedHips?.upperBound))
         shoesRange = EventRangeRequest(from: shoeRangeFloat(selectedShoeSize?.lowerBound), to: shoeRangeFloat(selectedShoeSize?.upperBound))
+        clothingRange = EventRangeRequest(from: rangeFloat(selectedClothingSize?.lowerBound), to: rangeFloat(selectedClothingSize?.upperBound))
         
         let paymentType = paidEventSwitch.isOn ? 1 : 2
         
@@ -2263,13 +2316,14 @@ final class CreateEventNode: ASDisplayNode {
             waist: waistRange,
             hips: hipsRange,
             shoesSize: shoesRange,
+            clothingSize: clothingRange,
             hairColor: hairColors,
             hairLength: hairLengths,
             eyeColor: eyeColors,
             skinColor: skinColors,
             measuringSystem: "metric",
             selectionFormat: selectionFormatId,
-            targetGender: targetGenderId
+            targetGender: targetGenderId == DivoEventTargetGender.allId ? nil : targetGenderId
         )
     }
 
@@ -2335,6 +2389,7 @@ final class CreateEventNode: ASDisplayNode {
         var waistRange: EventRangeRequest?
         var hipsRange: EventRangeRequest?
         var shoesRange: EventRangeRequest?
+        var clothingRange: EventRangeRequest?
         let genders = resolvedSelectionTitles(genderDropdownIds, options: genderOptions)
         let hairColors: [String]? = resolvedSelectionTitles(hairColorDropdownIds, options: hairColorOptions)
         let hairLengths: [String]? = resolvedSelectionTitles(hairLengthDropdownIds, options: hairLengthOptions)
@@ -2358,6 +2413,9 @@ final class CreateEventNode: ASDisplayNode {
         }
         if let selectedShoeSize = selectedShoeSize {
             shoesRange = EventRangeRequest(from: shoeRangeFloat(selectedShoeSize.lowerBound), to: shoeRangeFloat(selectedShoeSize.upperBound))
+        }
+        if let selectedClothingSize = selectedClothingSize {
+            clothingRange = EventRangeRequest(from: rangeFloat(selectedClothingSize.lowerBound), to: rangeFloat(selectedClothingSize.upperBound))
         }
         
         let paymentType = paidEventSwitch.isOn ? 1 : 2
@@ -2392,12 +2450,13 @@ final class CreateEventNode: ASDisplayNode {
             waist: waistRange,
             hips: hipsRange,
             shoesSize: shoesRange,
+            clothingSize: clothingRange,
             hairColor: hairColors,
             hairLength: hairLengths,
             eyeColor: eyeColors,
             skinColor: skinColors,
             selectionFormat: selectionFormatId,
-            targetGender: targetGenderId
+            targetGender: targetGenderId == DivoEventTargetGender.allId ? nil : targetGenderId
         )
     }
     
@@ -2526,6 +2585,7 @@ final class CreateEventNode: ASDisplayNode {
         selectedWaist = normalizedBound(detail.modelAttributes?.waist?.from, kind: .waist)...normalizedBound(detail.modelAttributes?.waist?.to, kind: .waist)
         selectedHips = normalizedBound(detail.modelAttributes?.hips?.from, kind: .hips)...normalizedBound(detail.modelAttributes?.hips?.to, kind: .hips)
         selectedShoeSize = Double(detail.modelAttributes?.shoesSize?.from ?? 0)...Double(detail.modelAttributes?.shoesSize?.to ?? 0)
+        selectedClothingSize = Double(detail.modelAttributes?.clothingSize?.from ?? 0)...Double(detail.modelAttributes?.clothingSize?.to ?? 0)
         
         ndaSwitch.isOn = detail.ndaRequired ?? false
         
@@ -2696,6 +2756,7 @@ final class CreateEventNode: ASDisplayNode {
         selectedWaist = initialSnapshot?.waist
         selectedHips = initialSnapshot?.hips
         selectedShoeSize = initialSnapshot?.shoeSize
+        selectedClothingSize = initialSnapshot?.clothingSize
         
         ndaSwitch.isOn = initialSnapshot?.nda ?? false
         
@@ -2900,8 +2961,8 @@ final class CreateEventNode: ASDisplayNode {
     
     @objc private func targetGenderTapped() {
         self.view.endEditing(true)
-        let options = DivoEventTargetGender.options.map { FilterOptionItem(id: $0.id, title: $0.title) }
-        let selectedIds = targetGenderId.map { [$0] } ?? []
+        let options = DivoEventTargetGender.pickerOptions.map { FilterOptionItem(id: $0.id, title: $0.title) }
+        let selectedIds = [targetGenderId ?? DivoEventTargetGender.allId]
         
         let vc = FilterOptionsController(
             title: DivoStrings.paramTargetGender,
@@ -2932,7 +2993,7 @@ final class CreateEventNode: ASDisplayNode {
         let selectedIds = rateTimeId != nil ? [String(rateTimeId!)] : []
         
         let vc = FilterOptionsController(
-            title: DivoStrings.rateTime,
+            title: DivoStrings.paymentType,
             options: rateTimeOptions,
             selectedOptionIds: selectedIds,
             isMultiSelect: false,
