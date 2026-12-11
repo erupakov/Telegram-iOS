@@ -523,6 +523,7 @@ public enum DivoStrings {
     public static var waistCm: String { L(en: "Waist (cm)", ru: "Талия (см)", es: "Cintura (cm)", pt: "Cintura (cm)", zh: "腰围（厘米）", fr: "Tour de taille (cm)") }
     public static var hipsCm: String { L(en: "Hips (cm)", ru: "Бёдра (см)", es: "Caderas (cm)", pt: "Quadris (cm)", zh: "臀围（厘米）", fr: "Hanches (cm)") }
     public static var shoeSizeEU: String { L(en: "Shoe size (EU)", ru: "Размер обуви (EU)", es: "Talla de zapato (EU)", pt: "Tamanho do sapato (EU)", zh: "鞋码（EU）", fr: "Pointure (EU)") }
+    public static var clothingSize: String { L(en: "Clothing size", ru: "Размер одежды", es: "Talla de ropa", pt: "Tamanho de roupa", zh: "服装尺码", fr: "Taille de vêtement") }
     public static var heightIn: String { L(en: "Height (in)", ru: "Рост (дюймы)", es: "Altura (in)", pt: "Altura (pol)", zh: "身高（英寸）", fr: "Taille (po)") }
     public static var heightFtIn: String { L(en: "Height (ft/in)", ru: "Рост (фут/дюйм)", es: "Altura (ft/in)", pt: "Altura (ft/pol)", zh: "身高（英尺/英寸）", fr: "Taille (pi/po)") }
     public static var weightLb: String { L(en: "Weight (lb)", ru: "Вес (фунты)", es: "Peso (lb)", pt: "Peso (lb)", zh: "体重（磅）", fr: "Poids (lb)") }
@@ -620,9 +621,9 @@ public enum DivoStrings {
     public static var chooseEventType: String { L(en: "Choose event type", ru: "Выберите тип", es: "Elija el tipo", pt: "Escolha o tipo", zh: "选择活动类型", fr: "Choisissez le type") }
     public static var eventDate: String { L(en: "Event Date", ru: "Дата события", es: "Fecha del evento", pt: "Data do evento", zh: "活动日期", fr: "Date de l’événement") }
     public static var eventTime: String { L(en: "Event Time", ru: "Время события", es: "Hora del evento", pt: "Hora do evento", zh: "活动时间", fr: "Heure de l’événement") }
-    public static var eventEndDate: String { L(en: "Event End Date", ru: "Дата завершения", es: "Fecha de fin del evento", pt: "Data de fim do evento", zh: "活动结束日期", fr: "Date de fin de l’événement") }
-    public static var eventEndTime: String { L(en: "Event End Time", ru: "Время завершения", es: "Hora de fin del evento", pt: "Horário de fim do evento", zh: "活动结束时间", fr: "Heure de fin de l’événement") }
-    public static var eventAddressTitle: String { L(en: "Address", ru: "Адрес", es: "Dirección", pt: "Endereço", zh: "地址", fr: "Adresse") }
+    public static var eventEndDate: String { L(en: "Event End Date", ru: "Дата завершения события", es: "Fecha de fin del evento", pt: "Data de fim do evento", zh: "活动结束日期", fr: "Date de fin de l’événement") }
+    public static var eventEndTime: String { L(en: "Event End Time", ru: "Время завершения события", es: "Hora de fin del evento", pt: "Horário de fim do evento", zh: "活动结束时间", fr: "Heure de fin de l’événement") }
+    public static var eventAddressTitle: String { L(en: "Address * / Link", ru: "Адрес * / Ссылка", es: "Dirección * / Enlace", pt: "Endereço * / Link", zh: "地址 * / 链接", fr: "Adresse * / Lien") }
     public static var eventAddressPlaceholder: String { L(en: "Street, house, apartment", ru: "Улица, дом, квартира", es: "Calle, casa, apartamento", pt: "Rua, casa, apartamento", zh: "街道、房屋、公寓", fr: "Rue, bâtiment, appartement") }
     public static var venueOfEvent: String { L(en: "Venue of the event", ru: "Место проведения", es: "Lugar del evento", pt: "Local do evento", zh: "活动地点", fr: "Lieu de l’événement") }
     public static var chooseCountry: String { L(en: "Choose a country", ru: "Выберите страну", es: "Elija un país", pt: "Escolha um país", zh: "选择国家", fr: "Choisissez un pays") }
@@ -649,7 +650,7 @@ public enum DivoStrings {
     public static var to: String { L(en: "To", ru: "До", es: "Hasta", pt: "Até", zh: "到", fr: "À") }
     public static var applyFilter: String { L(en: "Apply filter", ru: "Применить фильтр", es: "Aplicar filtro", pt: "Aplicar filtro", zh: "应用筛选", fr: "Appliquer le filtre") }
     public static var whoCanApply: String { L(en: "Who can apply", ru: "Кто может подать заявку", es: "Quién puede aplicar", pt: "Quem pode se inscrever", zh: "谁可以申请", fr: "Qui peut postuler") }
-    public static var maxParticipants: String { L(en: "Max participants", ru: "Макс. участников", es: "Máx. participantes", pt: "Máx. participantes", zh: "最大参与人数", fr: "Participants max.") }
+    public static var maxParticipants: String { L(en: "Application limit", ru: "Лимит заявок", es: "Límite de solicitudes", pt: "Limite de inscrições", zh: "申请名额上限", fr: "Limite de candidatures") }
     public static var descriptionCreateEvent: String { L(en: "Description *", ru: "Описание *", es: "Descripción *", pt: "Descrição *", zh: "描述 *", fr: "Description *") }
     public static var placeholderDescriptionCreateEvent: String { L(en: "Description about event", ru: "Описание события", es: "Descripción del evento", pt: "Descrição do evento", zh: "活动描述", fr: "Description de l’événement") }
     public static var requirementsCreateEvent: String { L(en: "Requirements", ru: "Требования", es: "Requisitos", pt: "Requisitos", zh: "要求", fr: "Exigences") }
@@ -657,14 +658,15 @@ public enum DivoStrings {
     public static var ndaRequiredCreateEvent: String { L(en: "NDA required", ru: "Требуется NDA", es: "NDA requerido", pt: "NDA obrigatório", zh: "需要保密协议", fr: "NDA requis") }
     public static var eventRequired: String { L(en: "Required", ru: "Требуется", es: "Requerido", pt: "Obrigatório", zh: "需要", fr: "Requis") }
     public static var eventNotRequired: String { L(en: "Not required", ru: "Не требуется", es: "No requerido", pt: "Não obrigatório", zh: "不需要", fr: "Non requis") }
-    public static var deadlineDate: String { L(en: "Application deadline date *", ru: "Дата окончания приема заявок *", es: "Fecha límite de solicitud *", pt: "Data limite para inscrição *", zh: "申请截止日期 *", fr: "Date limite de candidature *") }
-    public static var deadlineTime: String { L(en: "Application deadline time *", ru: "Время окончания приема заявок *", es: "Hora límite de solicitud *", pt: "Horário limite para inscrição *", zh: "申请截止时间 *", fr: "Heure limite de candidature *") }
-    public static var rate: String { L(en: "Rate", ru: "Ставка", es: "Tarifa", pt: "Taxa", zh: "费率", fr: "Tarif") }
-    public static var rateTime: String { L(en: "Rate time", ru: "Время ставки", es: "Tiempo de tarifa", pt: "Tempo da taxa", zh: "费率时间", fr: "Durée du tarif") }
+    public static var deadlineDate: String { L(en: "Application deadline date *", ru: "Дата завершения приёма заявок *", es: "Fecha límite de solicitud *", pt: "Data limite para inscrição *", zh: "申请截止日期 *", fr: "Date limite de candidature *") }
+    public static var deadlineTime: String { L(en: "Application deadline time *", ru: "Время завершения приёма заявок *", es: "Hora límite de solicitud *", pt: "Horário limite para inscrição *", zh: "申请截止时间 *", fr: "Heure limite de candidature *") }
+    public static var amount: String { L(en: "Amount", ru: "Сумма", es: "Importe", pt: "Valor", zh: "金额", fr: "Montant") }
+    public static var paymentType: String { L(en: "Payment type", ru: "Тип оплаты", es: "Tipo de pago", pt: "Tipo de pagamento", zh: "付款类型", fr: "Type de paiement") }
     public static var ratePerHour: String { L(en: "per hour", ru: "в час", es: "por hora", pt: "por hora", zh: "每小时", fr: "par heure") }
-    public static var ratePerDay: String { L(en: "per day", ru: "в день", es: "por día", pt: "por dia", zh: "每天", fr: "par jour") }
-    public static var ratePerMonth: String { L(en: "per month", ru: "в месяц", es: "por mes", pt: "por mês", zh: "每月", fr: "par mois") }
+    public static var ratePerShift: String { L(en: "per shift", ru: "в смену", es: "por turno", pt: "por turno", zh: "每班次", fr: "par poste") }
+    public static var ratePerDay: String { L(en: "per shooting day", ru: "за съёмочный день", es: "por día de rodaje", pt: "por dia de filmagem", zh: "每个拍摄日", fr: "par jour de tournage") }
     public static var ratePerProject: String { L(en: "per project", ru: "за проект", es: "por proyecto", pt: "por projeto", zh: "每个项目", fr: "par projet") }
+    public static var rateNegotiable: String { L(en: "by agreement", ru: "по договоренности", es: "por acuerdo", pt: "por acordo", zh: "面议", fr: "par accord") }
     public static var currency: String { L(en: "Currency", ru: "Валюта", es: "Moneda", pt: "Moeda", zh: "货币", fr: "Devise") }
     public static var currencyUSD: String { L(en: "US dollar", ru: "Доллар", es: "Dólar", pt: "Dólar", zh: "美元", fr: "Dollar") }
     public static var currencyEUR: String { L(en: "Euro", ru: "Евро", es: "Euro", pt: "Euro", zh: "欧元", fr: "Euro") }
@@ -677,7 +679,7 @@ public enum DivoStrings {
     public static var galleryCreateEvent: String { L(en: "Events Photo Gallery", ru: "Фотогалерея событий", es: "Galería de fotos de eventos", pt: "Galeria de fotos de eventos", zh: "活动照片画廊", fr: "Galerie photos de l’événement") }
     public static var eventName: String { L(en: "Event name *", ru: "Название события *", es: "Nombre del evento *", pt: "Nome do evento *", zh: "活动名称 *", fr: "Nom de l’événement *") }
     public static var addPhotoEvent: String { L(en: "Upload event photos", ru: "Загрузить фото события", es: "Subir fotos del evento", pt: "Carregar fotos do evento", zh: "上传活动照片", fr: "Téléchargez les photos de l’événement") }
-    public static var paidEvent: String { L(en: "Payment for work", ru: "Оплата за работу", es: "Pago por trabajo", pt: "Pagamento pelo trabalho", zh: "工作报酬", fr: "Paiement du travail") }
+    public static var paidEvent: String { L(en: "Work fee", ru: "Гонорар за работу", es: "Honorarios por trabajo", pt: "Cachê pelo trabalho", zh: "工作酬金", fr: "Honoraires pour le travail") }
     public static var paid: String { L(en: "Paid", ru: "Платно", es: "De pago", pt: "Pago", zh: "付费", fr: "Payant") }
     public static var previewEvent: String { L(en: "Preview", ru: "Предпросмотр", es: "Vista previa", pt: "Pré-visualização", zh: "预览", fr: "Aperçu") }
     public static func stepCreateEvent(_ currentStep: Int) -> String { L(en: "Step \(currentStep)/3", ru: "Шаг \(currentStep)/3", es: "Paso \(currentStep)/3", pt: "Passo \(currentStep)/3", zh: "步骤 \(currentStep)/3", fr: "Étape \(currentStep)/3") }
@@ -1137,7 +1139,7 @@ public enum DivoStrings {
     public static var emptySubTitleAddEvent: String { L(en: "Check back later or create\na new one", ru: "Загляните позже или\nсоздайте новое", es: "Vuelve más tarde o\ncrea uno nuevo", pt: "Volte mais tarde ou\ncrie um novo", zh: "稍后再试或创建新活动", fr: "Revenez plus tard ou créez-en\nun nouveau") }
     public static var editEvent: String { L(en: "Edit event", ru: "Редактировать событие", es: "Editar evento", pt: "Editar evento", zh: "编辑活动", fr: "Modifier l’événement") }
     public static var closeApplications: String { L(en: "Close applications", ru: "Закрыть подачу заявок", es: "Cerrar inscripciones", pt: "Encerrar inscrições", zh: "关闭申请", fr: "Clôturer les candidatures") }
-    public static var publishEvent: String { L(en: "Publish event", ru: "Опубликовать событие", es: "Publicar evento", pt: "Publicar evento", zh: "发布活动", fr: "Publier l’événement") }
+    public static var publishEvent: String { L(en: "Publish", ru: "Опубликовать", es: "Publicar", pt: "Publicar", zh: "发布", fr: "Publier") }
     public static var applyPreviewOnly: String { L(en: "Apply now (preview only)", ru: "Подать заявку (только предпросмотр)", es: "Aplicar ahora (solo vista previa)", pt: "Candidatar-se agora (apenas visualização)", zh: "立即申请（仅预览）", fr: "Postuler maintenant (aperçu uniquement)") }
     public static func closesData(_ data: String) -> String { L(en: "Closes: \(data)", ru: "Закрытие: \(data)", es: "Cierre: \(data)", pt: "Encerramento: \(data)", zh: "截止: \(data)", fr: "Clôture : \(data)") }
     public static var viewEventPage: String { L(en: "View event page", ru: "Просмотр страницы события", es: "Ver página del evento", pt: "Ver página do evento", zh: "查看活动页面", fr: "Voir la page de l’événement") }
@@ -1209,10 +1211,10 @@ public enum DivoStrings {
     public static var targetGenderFemale: String { L(en: "Female", ru: "Женский", es: "Femenino", pt: "Feminino", zh: "女性", fr: "Féminin") }
     public static var targetGenderMale: String { L(en: "Male", ru: "Мужской", es: "Masculino", pt: "Masculino", zh: "男性", fr: "Masculin") }
     public static var targetGenderNonBinary: String { L(en: "Non-binary", ru: "Небинарный", es: "No binario", pt: "Não binário", zh: "非二元", fr: "Non binaire") }
-    public static var targetGenderTransgenderFemale: String { L(en: "Transgender female", ru: "Трансгендерная женщина", es: "Mujer transgénero", pt: "Mulher transgênero", zh: "跨性别女性", fr: "Femme transgenre") }
-    public static var targetGenderTransgenderMale: String { L(en: "Transgender male", ru: "Трансгендерный мужчина", es: "Hombre transgénero", pt: "Homem transgênero", zh: "跨性别男性", fr: "Homme transgenre") }
+    public static var targetGenderTransgenderFemale: String { L(en: "Transgender woman", ru: "Трансгендерная женщина", es: "Mujer transgénero", pt: "Mulher transgênero", zh: "跨性别女性", fr: "Femme transgenre") }
+    public static var targetGenderTransgenderMale: String { L(en: "Transgender man", ru: "Трансгендерный мужчина", es: "Hombre transgénero", pt: "Homem transgênero", zh: "跨性别男性", fr: "Homme transgenre") }
     public static var targetGenderCustom: String { L(en: "Custom", ru: "Свой вариант", es: "Personalizado", pt: "Personalizado", zh: "自定义", fr: "Personnalisé") }
-    public static var targetGenderOther: String { L(en: "Other", ru: "Другой", es: "Otro", pt: "Outro", zh: "其他", fr: "Autre") }
+    public static var targetGenderOther: String { L(en: "Other / Prefer to self-describe", ru: "Другой / Свой вариант", es: "Otro / Prefiero describirme", pt: "Outro / Prefiro me descrever", zh: "其他 / 自定义描述", fr: "Autre / Préfère se décrire") }
     public static func deadlineData(_ data: String) -> String { L(en: "Deadline: \(data)", ru: "Дедлайн: \(data)", es: "Fecha límite: \(data)", pt: "Prazo final: \(data)", zh: "截止日期: \(data)", fr: "Date limite : \(data)") }
     /// Статус закрытого приёма заявок (организатор закрыл подачу или прошёл дедлайн).
     public static var eventApplicationsStopped: String { L(en: "Applications closed", ru: "Прием остановлен", es: "Inscripciones cerradas", pt: "Inscrições encerradas", zh: "申请已停止", fr: "Candidatures closes") }

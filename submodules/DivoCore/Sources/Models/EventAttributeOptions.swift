@@ -32,6 +32,9 @@ public enum DivoEventSelectionFormat {
 
 /// Target gender of the casting. Ids match the backend `targetGender` values.
 public enum DivoEventTargetGender {
+    /// «Все» — без ограничения по гендеру; в API уходит как nil.
+    public static let allId = "all"
+
     public static var options: [DivoEventAttributeOption] {
         [
             DivoEventAttributeOption(id: "female", title: DivoStrings.targetGenderFemale),
@@ -39,13 +42,20 @@ public enum DivoEventTargetGender {
             DivoEventAttributeOption(id: "non_binary", title: DivoStrings.targetGenderNonBinary),
             DivoEventAttributeOption(id: "transgender_female", title: DivoStrings.targetGenderTransgenderFemale),
             DivoEventAttributeOption(id: "transgender_male", title: DivoStrings.targetGenderTransgenderMale),
-            DivoEventAttributeOption(id: "custom", title: DivoStrings.targetGenderCustom),
             DivoEventAttributeOption(id: "other", title: DivoStrings.targetGenderOther)
         ]
     }
 
+    /// Options for the picker: «Все» первым пунктом.
+    public static var pickerOptions: [DivoEventAttributeOption] {
+        [DivoEventAttributeOption(id: allId, title: DivoStrings.debugAll)] + options
+    }
+
     public static func title(for id: String?) -> String? {
         guard let id, !id.isEmpty else { return nil }
+        if id == allId { return DivoStrings.debugAll }
+        // Legacy-значение до объединения custom и other.
+        if id == "custom" { return DivoStrings.targetGenderOther }
         return options.first(where: { $0.id == id })?.title
     }
 }
