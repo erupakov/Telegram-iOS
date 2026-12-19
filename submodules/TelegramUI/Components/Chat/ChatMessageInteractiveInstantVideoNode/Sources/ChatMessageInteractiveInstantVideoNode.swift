@@ -838,8 +838,13 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                         }))
                     }
                                                             
+                    // DIVO: расшифровка сообщений в текст (messages.transcribeAudio) на нашем сервере
+                    // не работает — кнопка «Aa» на круглом видео показывалась, но ничего не делала.
+                    // Скрываем её всегда; для возврата поставить true.
+                    let transcriptionAvailable = false
+
                     var displayTranscribe = false
-                    if item.message.id.peerId.namespace != Namespaces.Peer.SecretChat && statusDisplayType == .free && !isViewOnceMessage && !item.presentationData.isPreview {
+                    if transcriptionAvailable && item.message.id.peerId.namespace != Namespaces.Peer.SecretChat && statusDisplayType == .free && !isViewOnceMessage && !item.presentationData.isPreview {
                         let premiumConfiguration = PremiumConfiguration.with(appConfiguration: item.context.currentAppConfiguration.with { $0 })
                         if item.associatedData.isPremium {
                             displayTranscribe = true
