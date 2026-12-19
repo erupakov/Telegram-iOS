@@ -3020,7 +3020,7 @@ final class CreateEventNode: ASDisplayNode {
     @objc private func rateCurrencyTapped() {
         self.view.endEditing(true)
 
-        let options = DivoCurrency.allCases.map { FilterOptionItem(id: $0.code, title: $0.title) }
+        let options = DivoCurrency.allCases.map { FilterOptionItem(id: $0.code, title: "\($0.code) — \($0.title)") }
         let vc = FilterOptionsController(
             title: DivoStrings.currency,
             options: options,
