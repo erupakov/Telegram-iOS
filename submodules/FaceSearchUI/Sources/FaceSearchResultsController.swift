@@ -473,6 +473,7 @@ public final class FaceSearchResultsController: ViewController {
                     method: "POST",
                     body: body
                 )
+                divoTrack(.followToggled(targetUserId: Int64(userId), isFollowed: isSaved))
                 NotificationCenter.default.post(name: DivoConfig.divoFollowStateChanged, object: nil, userInfo: ["userId": userId, "isFollowed": isSaved])
             } catch {
                 // Откат оптимистичного тоггла ячейки (в т.ч. 422 «Действие недоступно» при блокировке).

@@ -31,6 +31,8 @@ public enum DivoFirebaseBootstrap {
         // DivoBootstrap) — Firebase Remote Config для флагов больше не используется,
         // иначе он перетёр бы провайдера из админки.
         DivoAnalyticsRegistry.current = DivoFirebaseAnalytics()
+        // §7.2: повторно выставляем сохранённые user properties (user_role/role_category/signup_date, user_id).
+        DivoAnalyticsUserProperties.restore()
         // Авто-screen_view выключен в Info.plist — экраны трекаем сами, с человеческими именами.
         DivoScreenTracking.install()
         // Мост чат-событий из Telegram-слоя (он постит NotificationCenter, см. DivoChatAnalyticsBridge).

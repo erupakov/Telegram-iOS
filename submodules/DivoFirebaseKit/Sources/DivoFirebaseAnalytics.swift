@@ -18,4 +18,12 @@ public final class DivoFirebaseAnalytics: DivoAnalytics {
             AnalyticsParameterScreenClass: name
         ])
     }
+
+    public func setUserProperty(name: String, value: String?) {
+        Analytics.setUserProperty(value, forName: name)
+    }
+
+    public func setUserId(_ userId: String?) {
+        Analytics.setUserID(userId)
+    }
 }

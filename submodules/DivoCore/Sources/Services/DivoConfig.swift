@@ -383,7 +383,11 @@ public enum DivoConfig {
             let value = UserDefaults.standard.integer(forKey: currentDivoUserIdKey)
             return value == 0 ? nil : value
         }
-        set { UserDefaults.standard.set(newValue ?? 0, forKey: currentDivoUserIdKey) }
+        set {
+            UserDefaults.standard.set(newValue ?? 0, forKey: currentDivoUserIdKey)
+            // §7.2: GA4 User-ID — внутренний id аккаунта (не email); nil — очистить при выходе.
+            DivoAnalyticsUserProperties.setUserId(newValue)
+        }
     }
 
     // MARK: - Mock Mode

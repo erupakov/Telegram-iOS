@@ -782,6 +782,7 @@ final class ModelsFeedNode: ASDisplayNode, UICollectionViewDataSource, UICollect
                     method: "POST",
                     body: body
                 )
+                divoTrack(.followToggled(targetUserId: Int64(userId), isFollowed: isSaved))
                 NotificationCenter.default.post(name: DivoConfig.divoFollowStateChanged, object: nil, userInfo: ["userId": userId, "isFollowed": isSaved])
             } catch {
                 if let currentIdx = self.cardIndex(forUserId: userId) {
