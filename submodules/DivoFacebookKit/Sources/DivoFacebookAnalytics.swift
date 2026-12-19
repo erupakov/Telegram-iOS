@@ -34,4 +34,12 @@ public final class DivoFacebookAnalytics: DivoAnalytics {
     public func setScreen(name: String) {
         // Экраны в Meta не трекаем — только событийная воронка рекламных кампаний.
     }
+
+    public func setUserProperty(name: String, value: String?) {
+        // User properties GA4 (§7.2) в Meta не отправляем.
+    }
+
+    public func setUserId(_ userId: String?) {
+        // GA4 User-ID в Meta не отправляем.
+    }
 }

@@ -546,6 +546,7 @@ public class ModelsSearchController: ViewController {
                     method: "POST",
                     body: body
                 )
+                divoTrack(.followToggled(targetUserId: Int64(userId), isFollowed: isSaved))
                 NotificationCenter.default.post(name: DivoConfig.divoFollowStateChanged, object: nil, userInfo: ["userId": userId, "isFollowed": isSaved])
             } catch {
                 self.searchNode.applyGridSaveState(userId: userId, isSaved: oldIsSaved)

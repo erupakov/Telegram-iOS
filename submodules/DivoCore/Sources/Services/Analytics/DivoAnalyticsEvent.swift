@@ -19,7 +19,11 @@ public struct DivoAnalyticsEvent {
 public extension DivoAnalyticsEvent {
     static var onboardingStarted: DivoAnalyticsEvent { .init(name: "onboarding_started") }
     static var onboardingSkipped: DivoAnalyticsEvent { .init(name: "onboarding_skipped") }
-    static var onboardingCompleted: DivoAnalyticsEvent { .init(name: "onboarding_completed") }
+    static func onboardingCompleted(intent: String? = nil) -> DivoAnalyticsEvent {
+        var p: [String: Any] = [:]
+        if let intent = intent, !intent.isEmpty { p["intent"] = intent }
+        return .init(name: "onboarding_completed", parameters: p)
+    }
 
     /// method — 'phone' | 'google' | 'apple'
     static func authMethodSelected(method: String) -> DivoAnalyticsEvent {
@@ -51,8 +55,10 @@ public extension DivoAnalyticsEvent {
     static func signUpError(errorMessage: String) -> DivoAnalyticsEvent {
         .init(name: "sign_up_error", parameters: ["error_message": errorMessage])
     }
-    static func signUpComplete(method: String) -> DivoAnalyticsEvent {
-        .init(name: "sign_up_complete", parameters: ["method": method])
+    static func signUpComplete(method: String, role: String? = nil) -> DivoAnalyticsEvent {
+        var p: [String: Any] = ["method": method]
+        if let role = role, !role.isEmpty { p["role"] = role }
+        return .init(name: "sign_up_complete", parameters: p)
     }
     static func signInComplete(method: String) -> DivoAnalyticsEvent {
         .init(name: "sign_in_complete", parameters: ["method": method])
@@ -237,6 +243,10 @@ public extension DivoAnalyticsEvent {
 // MARK: - 7. Социальное взаимодействие и Чаты
 
 public extension DivoAnalyticsEvent {
+    /// follow_toggled (§7.3): подписка/отписка от профиля. key action категории audience.
+    static func followToggled(targetUserId: Int64, isFollowed: Bool) -> DivoAnalyticsEvent {
+        .init(name: "follow_toggled", parameters: ["target_user_id": targetUserId, "is_followed": isFollowed])
+    }
     static func likeToggled(targetUserId: Int64, isLiked: Bool) -> DivoAnalyticsEvent {
         .init(name: "like_toggled", parameters: ["target_user_id": targetUserId, "is_liked": isLiked])
     }

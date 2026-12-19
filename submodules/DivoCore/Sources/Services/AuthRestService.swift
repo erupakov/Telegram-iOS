@@ -304,6 +304,7 @@ public final class AuthRestService {
     public func userDetail() async throws -> UserDetail {
         let env: UserDetailResponse = try await client.request(path: "/user/info")
         DivoMeasuringSystem.updateCurrent(env.data.measuringSystem)
+        DivoAnalyticsUserProperties.applyProfile(env.data)
         return env.data
     }
 

@@ -21,4 +21,16 @@ public final class DivoCompositeAnalytics: DivoAnalytics {
             sink.setScreen(name: name)
         }
     }
+
+    public func setUserProperty(name: String, value: String?) {
+        for sink in sinks {
+            sink.setUserProperty(name: name, value: value)
+        }
+    }
+
+    public func setUserId(_ userId: String?) {
+        for sink in sinks {
+            sink.setUserId(userId)
+        }
+    }
 }

@@ -275,6 +275,8 @@ extension OnboardingRegistrationCoordinator: OnboardingRoleResultViewController.
         // teamgram name-update пропускался. roleResult предшествует форме для ВСЕХ ролей.
         if case .roleResult(let roleId) = state.currentStep {
             updateState { $0.selectedRoleId = roleId }
+            // §7.2: user_role (ID роли A1–E1) + role_category — сразу на выбранной роли.
+            DivoAnalyticsUserProperties.roleId = roleId.rawValue
         }
         guard let next = stateMachine.nextStep(from: state) else { return }
         go(to: next)
@@ -662,7 +664,8 @@ extension OnboardingRegistrationCoordinator: OnboardingSubmitViewController.Dele
                 controller.applySuccess()
                 store.clear()
                 divoLog("Onboarding completed successfully", level: .info)
-                divoTrack(.onboardingCompleted)
+                DivoAnalyticsUserProperties.setSignupDate(Date())
+                divoTrack(.onboardingCompleted(intent: state.topLevelCategory?.rawValue))
                 onFinish(true)
             } catch {
                 divoLog("Onboarding submit failed: \(error)", level: .error)

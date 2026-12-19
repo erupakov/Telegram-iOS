@@ -968,6 +968,9 @@ public final class PublicProfileScreenController: TelegramBaseController {
             let response: UserDetailResponse = try await DivoAPIClient.shared.request(
                 path: requestPath
             )
+            if isMyProfile {
+                DivoAnalyticsUserProperties.applyProfile(response.data)
+            }
             return response.data
         } catch {
             self.debugLog("[DivoAPI] getUserProfile error: \(error)")
@@ -1165,6 +1168,7 @@ public final class PublicProfileScreenController: TelegramBaseController {
                     method: "POST",
                     body: body
                 )
+                divoTrack(.followToggled(targetUserId: Int64(userId), isFollowed: isSaved))
                 NotificationCenter.default.post(name: DivoConfig.divoFollowStateChanged, object: nil, userInfo: ["userId": userId, "isFollowed": isSaved])
                 completion(true)
             } catch {

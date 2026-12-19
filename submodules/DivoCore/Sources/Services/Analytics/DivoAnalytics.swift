@@ -7,6 +7,8 @@ import Foundation
 public protocol DivoAnalytics: AnyObject {
     func log(name: String, parameters: [String: Any])
     func setScreen(name: String)
+    func setUserProperty(name: String, value: String?)
+    func setUserId(_ userId: String?)
 }
 
 public enum DivoAnalyticsRegistry {
@@ -20,4 +22,12 @@ public func divoTrack(_ event: DivoAnalyticsEvent) {
 
 public func divoTrackScreen(_ name: String) {
     DivoAnalyticsRegistry.current?.setScreen(name: name)
+}
+
+public func divoSetUserProperty(_ name: String, _ value: String?) {
+    DivoAnalyticsRegistry.current?.setUserProperty(name: name, value: value)
+}
+
+public func divoSetAnalyticsUserId(_ userId: String?) {
+    DivoAnalyticsRegistry.current?.setUserId(userId)
 }
