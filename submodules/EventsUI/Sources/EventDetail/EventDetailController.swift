@@ -122,6 +122,11 @@ public final class EventDetailController: TelegramBaseController {
         self.controllerNode.onGalleryItemTapped = { [weak self] fileUuid in
             self?.openFullScreenGallery(for: fileUuid)
         }
+
+        // Название организатора в карточке события — переход в его профиль (у агентства — профиль агентства).
+        self.controllerNode.onOrganizerNameTapped = { [weak self] in
+            self?.openOrganizerProfile()
+        }
         
         self.controllerNode.onEditPreviewTapped = { [weak self] in
             self?.navigationController?.popViewController(animated: true)
@@ -414,6 +419,15 @@ public final class EventDetailController: TelegramBaseController {
             return true
         }
         return false
+    }
+
+    /// Профиль организатора события по тапу на название: у сотрудника агентства это аккаунт агентства,
+    /// у остальных — создатель. В превью события организатора нет — переход не выполняется.
+    /// ProfileScreenUI зависит от EventsUI, поэтому контроллер профиля создаёт фабрика из EventsUIRouting.
+    private func openOrganizerProfile() {
+        guard let userId = self.eventData?.displayOrganizer?.id,
+              let makeProfile = EventsUIRouting.makeUserProfileController else { return }
+        self.push(makeProfile(self.context, userId))
     }
 
     // Переход на экран редактирования

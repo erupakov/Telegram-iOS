@@ -27,6 +27,8 @@ final class EventDetailControllerNode: ASDisplayNode {
     var onWithdrawTapped: (() -> Void)?
     /// «Показать ещё» в параметрах — открыть полный экран (EventParametersController).
     var onShowParameters: (() -> Void)?
+    /// Тап по названию организатора в карточке — открыть его профиль.
+    var onOrganizerNameTapped: (() -> Void)?
 
     /// Полный список параметров заявки и NDA — для экрана «Показать ещё».
     private(set) var parametersAppearance: [AppearanceAttribute] = []
@@ -1257,6 +1259,9 @@ final class EventDetailControllerNode: ASDisplayNode {
     }
 
     private func setupOrganizerContainer() {
+        organizerView.onNameTapped = { [weak self] in
+            self?.onOrganizerNameTapped?()
+        }
         contentViewStack.addArrangedSubview(organizerContainer)
 
         organizerContainer.addSubview(organizerView)

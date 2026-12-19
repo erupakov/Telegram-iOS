@@ -58,6 +58,16 @@ final class OrganizerView: UIView {
         return label
     }()
 
+    /// Тап по названию организатора — открыть его профиль.
+    /// nil — название некликабельно (превью события).
+    var onNameTapped: (() -> Void)? {
+        didSet {
+            nameTapGestureRecognizer.isEnabled = onNameTapped != nil
+        }
+    }
+
+    private let nameTapGestureRecognizer = UITapGestureRecognizer()
+
     private let profileCheckImageView: UIImageView = {
         let profileCheckImageView = UIImageView()
         profileCheckImageView.contentMode = .scaleAspectFill
@@ -87,6 +97,11 @@ final class OrganizerView: UIView {
         nameStack.spacing = DivoDesignTokens.Spacing.xs
         nameStack.translatesAutoresizingMaskIntoConstraints = false
         
+        // Название организатора кликабельно: тап по нему и по «галочке» рядом — переход в профиль.
+        nameTapGestureRecognizer.addTarget(self, action: #selector(nameTapped))
+        nameTapGestureRecognizer.isEnabled = false
+        nameStack.addGestureRecognizer(nameTapGestureRecognizer)
+
         let textStack = UIStackView(arrangedSubviews: [nameStack, periodLabel])
         textStack.axis = .vertical
         textStack.spacing = DivoDesignTokens.Spacing.xs
@@ -128,6 +143,10 @@ final class OrganizerView: UIView {
         ])
     }
     
+    @objc private func nameTapped() {
+        onNameTapped?()
+    }
+
     func configure(name: String?, isVerified: Bool?, logoURLString: String?) {
         UIView.performWithoutAnimation {
             let trimmedName = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
