@@ -355,14 +355,6 @@ public final class EventApplyConfirmationController: TelegramBaseController {
             userValueTitle: userApp?.eyeColor?.title
         )
         
-        // --- 12. Цвет кожи (Skin Color) ---
-        checkOptions(
-            title: DivoStrings.skinColor,
-            userValueId: userApp?.skinColor?.id,
-            allowedOptions: eventAttrs?.skinColor,
-            userValueTitle: userApp?.skinColor?.title
-        )
-        
         // Атомарно вычисляем несоответствия на основе готового массива
         let mismatches = matches.filter { !$0.isMatched }
         let hasMismatch = !mismatches.isEmpty

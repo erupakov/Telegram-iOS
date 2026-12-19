@@ -19,7 +19,6 @@ final class EventsSearchFilterController: UIViewController, UITextFieldDelegate 
     var hairLengthOptions: [FilterOptionAppearanceItem] = []
     var hairColorOptions: [FilterOptionAppearanceItem] = []
     var eyeColorOptions: [FilterOptionAppearanceItem] = []
-    var skinColorOptions: [FilterOptionAppearanceItem] = []
     
     var roleOptions: [FilterOptionItem] = [
         FilterOptionItem(id: "all", title: DivoStrings.feedSearchAllRoles),
@@ -453,20 +452,6 @@ final class EventsSearchFilterController: UIViewController, UITextFieldDelegate 
                 },
                 emptyTitle: DivoStrings.debugAll,
                 onTap: { [weak self] in self?.showEyeColorFilter() }
-            ),
-            AppearanceFilterItem(
-                title: DivoStrings.skinColor,
-                getValues: { [weak self] in
-                    guard let self = self, let selectedIds = self.currentFilters.skinColor, !selectedIds.isEmpty else {
-                        return[]
-                    }
-                    let selectedTitles = self.skinColorOptions
-                        .filter { selectedIds.contains($0.id) }
-                        .map { $0.title }
-                    return selectedTitles
-                },
-                emptyTitle: DivoStrings.debugAll,
-                onTap: { [weak self] in self?.showSkinColorFilter() }
             )
         ]
     }
@@ -653,24 +638,6 @@ final class EventsSearchFilterController: UIViewController, UITextFieldDelegate 
                 self?.currentFilters.eyeColor = nil
             } else {
                 self?.currentFilters.eyeColor = selectedItems.compactMap { Int($0.id) }
-            }
-            self?.updateUI()
-        }
-        navigationController?.pushViewController(vc, animated: true)
-    }
-
-    private func showSkinColorFilter() {
-        var displayOptions = [FilterOptionItem(id: "all", title: DivoStrings.debugAll)]
-        displayOptions.append(contentsOf: skinColorOptions.map { FilterOptionItem(id: String($0.id), title: $0.title) })
-        
-        let selectedIds = (currentFilters.skinColor ?? []).map { String($0) }
-        let vc = FilterOptionsController(title: DivoStrings.paramSkinColor, options: displayOptions, selectedOptionIds: selectedIds, isMultiSelect: true, showSearch: false)
-        
-        vc.onSave = { [weak self] selectedItems in
-            if selectedItems.isEmpty || selectedItems.contains(where: { $0.id == "all" }) {
-                self?.currentFilters.skinColor = nil
-            } else {
-                self?.currentFilters.skinColor = selectedItems.compactMap { Int($0.id) }
             }
             self?.updateUI()
         }

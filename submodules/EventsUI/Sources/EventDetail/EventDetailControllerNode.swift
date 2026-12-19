@@ -1720,13 +1720,6 @@ final class EventDetailControllerNode: ASDisplayNode {
             }
         }
         
-        if let skinColor = attributes?.skinColor {
-            let skinColorTitles = skinColor.compactMap { $0.title }.joined(separator: ", ")
-            if !skinColorTitles.isEmpty {
-                items.append(.init(title: DivoStrings.attrSkinColor, value: skinColorTitles))
-            }
-        }
-        
         return items
     }
     
@@ -2069,11 +2062,6 @@ final class EventDetailControllerNode: ASDisplayNode {
             let eyeColorTitles = eyeColor.compactMap( { String($0) } ).joined(separator: ", ")
             attrs.append(.init(title: DivoStrings.attrEyeColor, value: eyeColorTitles))
         }
-        if let skinColor = data.request.skinColor {
-            let skinColorTitles = skinColor.compactMap( { String($0) } ).joined(separator: ", ")
-            attrs.append(.init(title: DivoStrings.attrSkinColor, value: skinColorTitles))
-        }
-        
         self.parametersAppearance = attrs
         self.parametersNdaRequired = data.request.ndaRequired
         if attrs.isEmpty {

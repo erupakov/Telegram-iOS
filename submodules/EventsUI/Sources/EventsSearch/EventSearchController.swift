@@ -34,7 +34,6 @@ public final class EventsSearchController: ViewController {
     private var preloadedHairLength: [FilterOptionAppearanceItem] = []
     private var preloadedHairColor: [FilterOptionAppearanceItem] = []
     private var preloadedEyeColor: [FilterOptionAppearanceItem] = []
-    private var preloadedSkinColor: [FilterOptionAppearanceItem] = []
     
     private var dictionaryLoadGroup = DispatchGroup()
     private var isDictionaryReady = false
@@ -283,7 +282,6 @@ public final class EventsSearchController: ViewController {
         filterVC.hairLengthOptions = self.preloadedHairLength
         filterVC.hairColorOptions = self.preloadedHairColor
         filterVC.eyeColorOptions = self.preloadedEyeColor
-        filterVC.skinColorOptions = self.preloadedSkinColor
 
         filterVC.onApply = { [weak self] newFilters in
             guard let self = self else { return }
@@ -404,9 +402,6 @@ public final class EventsSearchController: ViewController {
                     FilterOptionAppearanceItem(id: $0.id, title: $0.title)
                 }
                 self.preloadedEyeColor = response.data.eyeColor.map {
-                    FilterOptionAppearanceItem(id: $0.id, title: $0.title)
-                }
-                self.preloadedSkinColor = response.data.skinColor.map {
                     FilterOptionAppearanceItem(id: $0.id, title: $0.title)
                 }
                 
