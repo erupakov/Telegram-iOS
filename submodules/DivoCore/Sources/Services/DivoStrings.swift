@@ -677,7 +677,7 @@ public enum DivoStrings {
     public static var publicEvent: String { L(en: "Public event", ru: "Публичное мероприятие", es: "Evento público", pt: "Evento público", zh: "公开活动", fr: "Événement public") }
     public static var visibleAllUsers: String { L(en: "Visible to all users", ru: "Видно всем пользователям", es: "Visible para todos los usuarios", pt: "Visível para todos os usuários", zh: "对所有用户可见", fr: "Visible par tous les utilisateurs") }
     public static var galleryCreateEvent: String { L(en: "Events Photo Gallery", ru: "Фотогалерея событий", es: "Galería de fotos de eventos", pt: "Galeria de fotos de eventos", zh: "活动照片画廊", fr: "Galerie photos de l’événement") }
-    public static var eventName: String { L(en: "Event name *", ru: "Название события *", es: "Nombre del evento *", pt: "Nome do evento *", zh: "活动名称 *", fr: "Nom de l’événement *") }
+    public static var eventName: String { L(en: "Brand or event name *", ru: "Название бренда или события *", es: "Nombre de la marca o del evento *", pt: "Nome da marca ou do evento *", zh: "品牌或活动名称 *", fr: "Nom de la marque ou de l’événement *") }
     public static var addPhotoEvent: String { L(en: "Upload event photos", ru: "Загрузить фото события", es: "Subir fotos del evento", pt: "Carregar fotos do evento", zh: "上传活动照片", fr: "Téléchargez les photos de l’événement") }
     public static var paidEvent: String { L(en: "Work fee", ru: "Гонорар за работу", es: "Honorarios por trabajo", pt: "Cachê pelo trabalho", zh: "工作酬金", fr: "Honoraires pour le travail") }
     public static var paid: String { L(en: "Paid", ru: "Платно", es: "De pago", pt: "Pago", zh: "付费", fr: "Payant") }

@@ -29,7 +29,6 @@ enum EventParameter: String, CaseIterable {
     case hairLength = "hairLength"
     case hairColor = "hairColor"
     case eyeColor = "eyeColor"
-    case skinColor = "skinColor"
 
     var localizedTitle: String {
         switch self {
@@ -44,7 +43,6 @@ enum EventParameter: String, CaseIterable {
         case .hairLength: return DivoStrings.paramHairLength
         case .hairColor: return DivoStrings.paramHairColor
         case .eyeColor: return DivoStrings.paramEyeColor
-        case .skinColor: return DivoStrings.paramSkinColor
         }
     }
 }
@@ -568,11 +566,6 @@ final class CreateEventNode: ASDisplayNode {
     private var eyeColorDropdownTitles: [String]?
     var eyeColorOptions: [FilterOptionItem] = []
     
-    private var skinColorDropdown = FilterRowView(title: DivoStrings.paramSkinColor)
-    private var skinColorDropdownIds: [String]?
-    private var skinColorDropdownTitles: [String]?
-    var skinColorOptions: [FilterOptionItem] = []
-    
     private var appearanceDictionaries: AppearanceDictionaryData?
     private var genderDictionaries: GenderResponse?
 
@@ -675,8 +668,6 @@ final class CreateEventNode: ASDisplayNode {
         let hairColorTitle: [String]?
         let eyeColorId: [Int]?
         let eyeColorTitle: [String]?
-        let skinColorId: [Int]?
-        let skinColorTitle: [String]?
         let nda: Bool?
         let deadlineDate: String?
         let cost: String?
@@ -1194,8 +1185,6 @@ final class CreateEventNode: ASDisplayNode {
         hairColorDropdown.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(hairColorDropdownTapped)))
         step2StackView.addArrangedSubview(eyeColorDropdown)
         eyeColorDropdown.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(eyeColorDropdownTapped)))
-        step2StackView.addArrangedSubview(skinColorDropdown)
-        skinColorDropdown.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(skinColorDropdownTapped)))
         
         step2StackView.addArrangedSubview(makeSwitchRow(title: DivoStrings.ndaRequiredCreateEvent, uiSwitch: ndaSwitch))
     }
@@ -1562,7 +1551,6 @@ final class CreateEventNode: ASDisplayNode {
         hairLengthDropdown.setItems(hairLengthDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
         hairColorDropdown.setItems(hairColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
         eyeColorDropdown.setItems(eyeColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
-        skinColorDropdown.setItems(skinColorDropdownTitles ?? [], emptyTitle: DivoStrings.notSet)
         rateTime.setItems([rateTimeTitle], emptyTitle: DivoStrings.notSet)
         updateCurrencyUI()
         updateHeaderAndButton()
@@ -1791,8 +1779,6 @@ final class CreateEventNode: ASDisplayNode {
             hairColorTitle: hairColorDropdownTitles,
             eyeColorId: resolvedSelection(eyeColorDropdownIds, options: eyeColorOptions)?.compactMap { Int($0) } ?? [],
             eyeColorTitle: eyeColorDropdownTitles,
-            skinColorId: resolvedSelection(skinColorDropdownIds, options: skinColorOptions)?.compactMap { Int($0) } ?? [],
-            skinColorTitle: skinColorDropdownTitles,
             nda: ndaSwitch.isOn,
             deadlineDate: deadlineDateString,
             cost: rateTextField.text?.trimmingCharacters(in: .whitespaces),
@@ -1936,13 +1922,6 @@ final class CreateEventNode: ASDisplayNode {
                 FilterOptionItem(id: String(eyeColor.id), title: eyeColor.title)
             )
         }
-        
-        self.skinColorOptions.append(FilterOptionItem(id: "all", title: DivoStrings.debugAll))
-        for skinColor in dict.skinColor {
-            self.skinColorOptions.append(
-                FilterOptionItem(id: String(skinColor.id), title: skinColor.title)
-            )
-        }
     }
     
     func configureGenderDictionaries(_ dict: GenderResponse) {
@@ -1992,13 +1971,6 @@ final class CreateEventNode: ASDisplayNode {
             options: eyeColorOptions,
             overrideExisting: overrideExisting
         )
-        applyDefaultMultiSelect(
-            ids: &skinColorDropdownIds,
-            titles: &skinColorDropdownTitles,
-            options: skinColorOptions,
-            overrideExisting: overrideExisting
-        )
-
         if overrideExisting || maxParticipants == nil {
             maxParticipants = 100
         }
@@ -2269,7 +2241,6 @@ final class CreateEventNode: ASDisplayNode {
         let hairColors: [Int] = resolvedSelection(hairColorDropdownIds, options: hairColorOptions)?.compactMap { Int($0) } ?? []
         let hairLengths: [Int] = resolvedSelection(hairLengthDropdownIds, options: hairLengthOptions)?.compactMap { Int($0) } ?? []
         let eyeColors: [Int] = resolvedSelection(eyeColorDropdownIds, options: eyeColorOptions)?.compactMap { Int($0) } ?? []
-        let skinColors: [Int] = resolvedSelection(skinColorDropdownIds, options: skinColorOptions)?.compactMap { Int($0) } ?? []
         
         ageRange = EventRangeRequest(from: Float(selectedAge?.lowerBound ?? 0), to: Float(selectedAge?.upperBound ?? 0))
         heightRange = EventRangeRequest(from: rangeFloat(selectedHeight?.lowerBound), to: rangeFloat(selectedHeight?.upperBound))
@@ -2320,7 +2291,6 @@ final class CreateEventNode: ASDisplayNode {
             hairColor: hairColors,
             hairLength: hairLengths,
             eyeColor: eyeColors,
-            skinColor: skinColors,
             measuringSystem: "metric",
             selectionFormat: selectionFormatId,
             targetGender: targetGenderId == DivoEventTargetGender.allId ? nil : targetGenderId
@@ -2394,7 +2364,6 @@ final class CreateEventNode: ASDisplayNode {
         let hairColors: [String]? = resolvedSelectionTitles(hairColorDropdownIds, options: hairColorOptions)
         let hairLengths: [String]? = resolvedSelectionTitles(hairLengthDropdownIds, options: hairLengthOptions)
         let eyeColors: [String]? = resolvedSelectionTitles(eyeColorDropdownIds, options: eyeColorOptions)
-        let skinColors: [String]? = resolvedSelectionTitles(skinColorDropdownIds, options: skinColorOptions)
 
         if let selectedAge = selectedAge {
             ageRange = EventRangeRequest(from: Float(selectedAge.lowerBound), to: Float(selectedAge.upperBound))
@@ -2454,7 +2423,6 @@ final class CreateEventNode: ASDisplayNode {
             hairColor: hairColors,
             hairLength: hairLengths,
             eyeColor: eyeColors,
-            skinColor: skinColors,
             selectionFormat: selectionFormatId,
             targetGender: targetGenderId == DivoEventTargetGender.allId ? nil : targetGenderId
         )
@@ -2570,9 +2538,6 @@ final class CreateEventNode: ASDisplayNode {
         
         eyeColorDropdownIds = detail.modelAttributes?.eyeColor?.compactMap { String($0.id!) }
         eyeColorDropdownTitles = detail.modelAttributes?.eyeColor?.map(\.title!)
-        
-        skinColorDropdownIds = detail.modelAttributes?.skinColor?.compactMap { String($0.id!) }
-        skinColorDropdownTitles = detail.modelAttributes?.skinColor?.map(\.title!)
         
         selectedAge = Int(detail.modelAttributes?.age?.from ?? 0)...Int(detail.modelAttributes?.age?.to ?? 0)
         // Числа требований приводим к метрике по маркеру записи: эвент мог быть создан в imperial
@@ -2746,9 +2711,6 @@ final class CreateEventNode: ASDisplayNode {
         
         eyeColorDropdownIds = initialSnapshot?.eyeColorId?.compactMap({String($0)})
         eyeColorDropdownTitles = initialSnapshot?.eyeColorTitle
-        
-        skinColorDropdownIds = initialSnapshot?.skinColorId?.compactMap({String($0)})
-        skinColorDropdownTitles = initialSnapshot?.skinColorTitle
         
         selectedAge = initialSnapshot?.age
         selectedHeight = initialSnapshot?.height
@@ -3020,7 +2982,7 @@ final class CreateEventNode: ASDisplayNode {
     @objc private func rateCurrencyTapped() {
         self.view.endEditing(true)
 
-        let options = DivoCurrency.allCases.map { FilterOptionItem(id: $0.code, title: $0.title) }
+        let options = DivoCurrency.allCases.map { FilterOptionItem(id: $0.code, title: "\($0.code) — \($0.title)") }
         let vc = FilterOptionsController(
             title: DivoStrings.currency,
             options: options,
@@ -3075,17 +3037,6 @@ final class CreateEventNode: ASDisplayNode {
         ) { [weak self] ids, titles in
             self?.eyeColorDropdownIds = ids
             self?.eyeColorDropdownTitles = titles
-        }
-    }
-    
-    @objc private func skinColorDropdownTapped() {
-        presentMultiSelectFilter(
-            title: DivoStrings.attrSkinColor,
-            options: skinColorOptions,
-            currentIds: skinColorDropdownIds
-        ) { [weak self] ids, titles in
-            self?.skinColorDropdownIds = ids
-            self?.skinColorDropdownTitles = titles
         }
     }
     

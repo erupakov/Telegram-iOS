@@ -36,7 +36,6 @@ public struct EventsSearchFilterState: Equatable {
     public var hairLength: [Int]?
     public var hairColor: [Int]?
     public var eyeColor: [Int]?
-    public var skinColor: [Int]?
 
     /// Единый источник правды «какие поля считаются активным фильтром».
     /// Используется для подсчета количества активных параметров и разблокировки кнопки сброса.
@@ -58,8 +57,7 @@ public struct EventsSearchFilterState: Equatable {
             breastSizeRange != nil,
             !(hairLength?.isEmpty ?? true),
             !(hairColor?.isEmpty ?? true),
-            !(eyeColor?.isEmpty ?? true),
-            !(skinColor?.isEmpty ?? true)
+            !(eyeColor?.isEmpty ?? true)
         ]
     }
 
@@ -94,6 +92,5 @@ public struct EventsSearchFilterState: Equatable {
         hairLength = nil
         hairColor = nil
         eyeColor = nil
-        skinColor = nil
     }
 }

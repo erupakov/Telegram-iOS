@@ -27,6 +27,8 @@ final class EventDetailControllerNode: ASDisplayNode {
     var onWithdrawTapped: (() -> Void)?
     /// «Показать ещё» в параметрах — открыть полный экран (EventParametersController).
     var onShowParameters: (() -> Void)?
+    /// Тап по названию организатора в карточке — открыть его профиль.
+    var onOrganizerNameTapped: (() -> Void)?
 
     /// Полный список параметров заявки и NDA — для экрана «Показать ещё».
     private(set) var parametersAppearance: [AppearanceAttribute] = []
@@ -1257,6 +1259,9 @@ final class EventDetailControllerNode: ASDisplayNode {
     }
 
     private func setupOrganizerContainer() {
+        organizerView.onNameTapped = { [weak self] in
+            self?.onOrganizerNameTapped?()
+        }
         contentViewStack.addArrangedSubview(organizerContainer)
 
         organizerContainer.addSubview(organizerView)
@@ -1720,13 +1725,6 @@ final class EventDetailControllerNode: ASDisplayNode {
             }
         }
         
-        if let skinColor = attributes?.skinColor {
-            let skinColorTitles = skinColor.compactMap { $0.title }.joined(separator: ", ")
-            if !skinColorTitles.isEmpty {
-                items.append(.init(title: DivoStrings.attrSkinColor, value: skinColorTitles))
-            }
-        }
-        
         return items
     }
     
@@ -2069,11 +2067,6 @@ final class EventDetailControllerNode: ASDisplayNode {
             let eyeColorTitles = eyeColor.compactMap( { String($0) } ).joined(separator: ", ")
             attrs.append(.init(title: DivoStrings.attrEyeColor, value: eyeColorTitles))
         }
-        if let skinColor = data.request.skinColor {
-            let skinColorTitles = skinColor.compactMap( { String($0) } ).joined(separator: ", ")
-            attrs.append(.init(title: DivoStrings.attrSkinColor, value: skinColorTitles))
-        }
-        
         self.parametersAppearance = attrs
         self.parametersNdaRequired = data.request.ndaRequired
         if attrs.isEmpty {

@@ -224,7 +224,6 @@ public struct EventFullModelAttributes: Decodable {
     public let hairColor: [EventFullIdTitle]?
     public let hairLength: [EventFullIdTitle]?
     public let eyeColor: [EventFullIdTitle]?
-    public let skinColor: [EventFullIdTitle]?
     public let measuringSystem: String?
     /// How the casting takes place: open_call, go_see_invite_only, online_self_tape, client_casting, agency_casting
     public let selectionFormat: String?
@@ -317,7 +316,6 @@ public struct CreateEventPreview: Codable {
     public let hairColor: [String]?
     public let hairLength: [String]?
     public let eyeColor: [String]?
-    public let skinColor: [String]?
     public let selectionFormat: String?
     public let targetGender: String?
 
@@ -352,7 +350,6 @@ public struct CreateEventPreview: Codable {
         hairColor: [String]?,
         hairLength: [String]?,
         eyeColor: [String]?,
-        skinColor: [String]?,
         selectionFormat: String? = nil,
         targetGender: String? = nil
     ) {
@@ -386,7 +383,6 @@ public struct CreateEventPreview: Codable {
         self.hairColor = hairColor
         self.hairLength = hairLength
         self.eyeColor = eyeColor
-        self.skinColor = skinColor
         self.selectionFormat = selectionFormat
         self.targetGender = targetGender
     }
@@ -425,7 +421,6 @@ public struct CreateEventRequest: Codable {
     public let hairColor: [Int]?
     public let hairLength: [Int]?
     public let eyeColor: [Int]?
-    public let skinColor: [Int]?
     
     public let measuringSystem: String?
 
@@ -462,7 +457,6 @@ public struct CreateEventRequest: Codable {
         hairColor: [Int]?,
         hairLength: [Int]?,
         eyeColor: [Int]?,
-        skinColor: [Int]?,
         measuringSystem: String?,
         selectionFormat: String? = nil,
         targetGender: String? = nil
@@ -496,7 +490,6 @@ public struct CreateEventRequest: Codable {
         self.hairColor = hairColor
         self.hairLength = hairLength
         self.eyeColor = eyeColor
-        self.skinColor = skinColor
         self.measuringSystem = measuringSystem
         self.selectionFormat = selectionFormat
         self.targetGender = targetGender

@@ -592,19 +592,13 @@ public class CreateEventController: ViewController, UINavigationControllerDelega
         self.present(nav, animated: true)
     }
     
-    /// Круглый кроп обложки события — как у аватара в профиле.
-    /// Кадрирование обложки события: прямоугольник с пропорциями карточки в списке событий
-    /// (ширина : высота = 1 : 1.35, см. EventsControllerNode.gridAspectRatio). Раньше кроп был круглым,
-    /// как у аватара профиля, но обложка показывается прямоугольником на всю карточку и шапку события —
-    /// квадрат из круга растягивался, и картинка вставала криво.
-    private func presentAvatarCrop(_ image: UIImage) {
-        let cropController = DivoAvatarCropController(image: image, shape: .rectangle(aspectRatio: 1.0 / 1.35), onComplete: { [weak self] cropped in
-            guard let self = self else { return }
-            self.createEventNode.setAvatarLoading(true)
-            self.createEventNode.currentPhoto = cropped
-            self.uploadAvatar(image: cropped)
-        })
-        self.present(cropController, animated: true)
+    /// Обложка события без кадрирования — паритет с Android (FirstPage): выбрал фото в пикере —
+    /// оно сразу показывается в аватаре и уходит на сервер. Пропорции карточки и шапки обеспечивают
+    /// aspect fill на показе и ресайз бэка (1280×1707), поэтому отдельный экран кропа не нужен.
+    private func setCoverPhoto(_ image: UIImage) {
+        self.createEventNode.setAvatarLoading(true)
+        self.createEventNode.currentPhoto = image
+        self.uploadAvatar(image: image)
     }
 
     private func uploadAvatar(image: UIImage) {
@@ -817,7 +811,7 @@ extension CreateEventController: PHPickerViewControllerDelegate {
                 let normalized = uiImage.fixedOrientation()
                 
                 DispatchQueue.main.async {
-                    self.presentAvatarCrop(normalized)
+                    self.setCoverPhoto(normalized)
                 }
             }
             
@@ -857,7 +851,7 @@ extension CreateEventController: UIImagePickerControllerDelegate {
         
         switch currentPickerTarget {
         case .avatar:
-            self.presentAvatarCrop(normalized)
+            self.setCoverPhoto(normalized)
             
         case .gallery:
             let galleryItem = self.createEventNode.startPhotoUpload(image: normalized)
