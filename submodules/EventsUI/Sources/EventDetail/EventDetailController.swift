@@ -31,6 +31,9 @@ public final class EventDetailController: TelegramBaseController {
     private var currentIsFavourite = false
     private var currentFavoritesCount = 0
     private var isFavouriteRequestInFlight = false
+    private var currentIsLiked = false
+    private var currentLikesCount = 0
+    private var isLikeRequestInFlight = false
     private let context: AccountContext
     private let isMyEvent: Bool?
     private let isAgency: Bool?
@@ -113,6 +116,10 @@ public final class EventDetailController: TelegramBaseController {
         
         self.controllerNode.onBookmarkTapped = {[weak self] in
             self?.bookmarkPressed()
+        }
+
+        self.controllerNode.onLikeTapped = { [weak self] in
+            self?.likePressed()
         }
         
         self.controllerNode.onApplyTapped = {[weak self] in
@@ -398,6 +405,8 @@ public final class EventDetailController: TelegramBaseController {
                     self.eventId = item.id
                     self.currentIsFavourite = item.isFavourite ?? false
                     self.currentFavoritesCount = item.favoritesCount ?? 0
+                    self.currentIsLiked = item.isLiked ?? false
+                    self.currentLikesCount = item.likesCount ?? 0
                     self.controllerNode.updateEventData(item)
                     self.controllerNode.updateGallery(self.currentGalleryPhotos) // Отдаем фото в Node
                 }
@@ -536,6 +545,39 @@ public final class EventDetailController: TelegramBaseController {
                 let userMsg = (error as? DivoAPIError)?.userFacingMessage ?? DivoStrings.savedProfilesLoadFailed
                 controllerNode.showSnackbar(message: userMsg, style: .error)
                 divoLog("[DivoAPI] favourite toggle error: \(error)", level: .error)
+            }
+        }
+    }
+
+    /// Лайк события: оптимистично переключаем счётчик, затем set-like/drop-like; при ошибке — откат.
+    private func likePressed() {
+        guard !isPreviewMode, isMyEvent != true, let eventId = eventId, !isLikeRequestInFlight else { return }
+
+        let previousIsLiked = currentIsLiked
+        let previousCount = currentLikesCount
+        let newIsLiked = !previousIsLiked
+        let newCount = max(0, previousCount + (newIsLiked ? 1 : -1))
+
+        currentIsLiked = newIsLiked
+        currentLikesCount = newCount
+        controllerNode.updateLikeState(isLiked: newIsLiked, likesCount: newCount)
+
+        isLikeRequestInFlight = true
+        let path = newIsLiked ? "/event/\(eventId)/set-like" : "/event/\(eventId)/drop-like"
+
+        Task { @MainActor in
+            do {
+                _ = try await DivoAPIClient.shared.requestRawData(path: path, method: "POST")
+                isLikeRequestInFlight = false
+                onEventModified?()
+            } catch {
+                isLikeRequestInFlight = false
+                currentIsLiked = previousIsLiked
+                currentLikesCount = previousCount
+                controllerNode.updateLikeState(isLiked: previousIsLiked, likesCount: previousCount)
+                let userMsg = (error as? DivoAPIError)?.userFacingMessage ?? DivoStrings.savedProfilesLoadFailed
+                controllerNode.showSnackbar(message: userMsg, style: .error)
+                divoLog("[DivoAPI] like toggle error: \(error)", level: .error)
             }
         }
     }
