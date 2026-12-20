@@ -20,6 +20,7 @@ final class EventDetailControllerNode: ASDisplayNode {
     // Callbacks
     var onBackTapped: (() -> Void)?
     var onShareTapped: (() -> Void)?
+    var onLikeTapped: (() -> Void)?
     var onBookmarkTapped: (() -> Void)?
     var onApplyTapped: (() -> Void)?
     var onViewApplicationsTapped: (() -> Void)?
@@ -2143,6 +2144,12 @@ final class EventDetailControllerNode: ASDisplayNode {
         savesView.setActive(isFavourite, animated: true)
     }
 
+    /// Оптимистичное обновление лайка и счётчика после set-like/drop-like.
+    func updateLikeState(isLiked: Bool, likesCount: Int) {
+        likesView.setValue(Self.formatCount(likesCount))
+        likesView.setActive(isLiked, animated: true)
+    }
+
     // MARK: - Actions
     
     @objc private func backTapped() { onBackTapped?() }
@@ -2206,10 +2213,10 @@ final class EventDetailControllerNode: ASDisplayNode {
         return nil
     }
     
-    @objc private func likesViewDidTap() {}
+    @objc private func likesViewDidTap() { onLikeTapped?() }
     @objc private func viewsViewDidTap() {}
     @objc private func savesViewDidTap() { onBookmarkTapped?() }
-    @objc private func likesPillTapped() {}
+    @objc private func likesPillTapped() { onLikeTapped?() }
     @objc private func savesPillTapped() { onBookmarkTapped?() }
     
     
