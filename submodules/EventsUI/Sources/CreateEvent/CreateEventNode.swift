@@ -1773,7 +1773,6 @@ final class CreateEventNode: ASDisplayNode {
             paymentFrequency: Int(rateTimeId ?? "1"),
             paymentFrequencyTitle: rateTimeTitle,
             currency: rateCurrencyCode,
-            isPublic: true,
             cityId: self.cityId.flatMap(Int.init) ?? 1,
             address: trimmedEventAddress.isEmpty ? nil : trimmedEventAddress
         )
