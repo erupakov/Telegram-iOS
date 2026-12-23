@@ -154,6 +154,7 @@ public class CreateEventController: ViewController, UINavigationControllerDelega
             do {
                 async let appearanceTask = DivoAPIClient.shared.request(path: "/dictionary/appearances", method: "GET") as AppearanceDictionaryResponse
                 async let genderTask = DivoAPIClient.shared.request(path: "/dictionary/gender", method: "GET") as GenderResponse
+                async let currencyTask = DivoAPIClient.shared.request(path: "/dictionary/currencies", method: "GET") as CurrencyDictionaryResponse
                 
                 let typesRequest = AgencyListRequest(offset: 0, limit: 20, title: nil)
                 async let eventTypesTask = DivoAPIClient.shared.request(path: "/event/types", method: "POST", body: typesRequest) as AgencyListResponse
@@ -167,10 +168,11 @@ public class CreateEventController: ViewController, UINavigationControllerDelega
                     return nil
                 }()
                 
-                let (appearance, gender, eventTypes) = try await (appearanceTask, genderTask, eventTypesTask)
+                let (appearance, gender, currencies, eventTypes) = try await (appearanceTask, genderTask, currencyTask, eventTypesTask)
                 
                 self.createEventNode.configureAppearanceDictionaries(appearance.data)
                 self.createEventNode.configureGenderDictionaries(gender)
+                self.createEventNode.configureCurrencyDictionaries(currencies)
                 self.createEventNode.loadEventTypesComplete(eventTypes.data.items, totalCount: eventTypes.data.pagination.meta.totalCount, offset: 0)
 
                 if !self.mode.isEdit {

@@ -2,41 +2,39 @@ import Foundation
 import DivoCore
 
 /// Валюта ставки за работу. Код — ISO 4217, уходит на бэк в поле `currency`.
-enum DivoCurrency: String, CaseIterable {
-    case usd = "USD"
-    case eur = "EUR"
-    case jpy = "JPY"
-    case gbp = "GBP"
-    case mxn = "MXN"
-    case brl = "BRL"
+/// Сам список валют приходит с сервера (`/dictionary/currencies`), здесь — только
+/// нормализация кода и символ для отображения суммы (для неизвестных валют — код).
+struct DivoCurrency {
+    static let defaultCode = "USD"
 
-    var code: String { rawValue }
+    let code: String
 
-    var title: String {
-        switch self {
-        case .usd: return DivoStrings.currencyUSD
-        case .eur: return DivoStrings.currencyEUR
-        case .jpy: return DivoStrings.currencyJPY
-        case .gbp: return DivoStrings.currencyGBP
-        case .mxn: return DivoStrings.currencyMXN
-        case .brl: return DivoStrings.currencyBRL
-        }
-    }
+    private static let symbols: [String: String] = [
+        "USD": "$",
+        "EUR": "€",
+        "JPY": "¥",
+        "GBP": "£",
+        "MXN": "MX$",
+        "BRL": "R$",
+        "RUB": "₽",
+        "CNY": "¥",
+        "INR": "₹",
+        "KRW": "₩",
+        "TRY": "₺",
+        "PLN": "zł",
+        "CHF": "CHF",
+        "CAD": "CA$",
+        "AUD": "A$",
+    ]
 
     var symbol: String {
-        switch self {
-        case .usd: return "$"
-        case .eur: return "€"
-        case .jpy: return "¥"
-        case .gbp: return "£"
-        case .mxn: return "MX$"
-        case .brl: return "R$"
-        }
+        Self.symbols[code] ?? code
     }
 
-    /// nil-код (события, созданные до появления валюты) трактуем как USD — исторически так и показывали.
+    /// nil/пустой код (события, созданные до появления валюты) трактуем как USD — исторически так и показывали.
     init(code: String?) {
-        self = DivoCurrency(rawValue: (code ?? "").uppercased()) ?? .usd
+        let normalized = (code ?? "").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        self.code = normalized.isEmpty ? Self.defaultCode : normalized
     }
 
     /// Сумма с валютой: «$ 1 000», «€ 250».

@@ -255,7 +255,7 @@ final class CreateEventNode: ASDisplayNode {
     
     private let avatarSpinner = DivoSegmentedSpinner()
     
-    private var eventTypeDropdown = FilterRowView(title: DivoStrings.eventType + " *")
+    private var eventTypeDropdown = FilterRowView(title: DivoStrings.eventType)
     private var eventTypeItems: [AgencyItem] = []
     private var eventTypeId: String?
     private var eventTypeTitle: String?
@@ -269,12 +269,12 @@ final class CreateEventNode: ASDisplayNode {
     private let eventDateTo: DateSelectionControl
     private let eventTimeTo: DateSelectionControl
 
-    private let cityRow = FilterRowView(title: DivoStrings.debugCity + " *")
+    private let cityRow = FilterRowView(title: DivoStrings.debugCity)
     private var rawCityId: String?
     var onCityChosen: ((String) -> Void)?
 
     // MARK: - Step 2 UI
-    private let whoCanApplyDropdown = FilterRowView(title: DivoStrings.whoCanApply + " *")
+    private let whoCanApplyDropdown = FilterRowView(title: DivoStrings.whoCanApply)
     private var whoCanApplyIds: [String]?
     private var whoCanApplyTitles: [String]?
     var roleOptions: [FilterOptionItem] = DivoEventRoles.options
@@ -283,9 +283,10 @@ final class CreateEventNode: ASDisplayNode {
     /// Если список пуст (выбрано «Все»), возвращает название первого мастер-пункта.
     private func resolvedSelectionTitles(_ ids: [String]?, options: [FilterOptionItem]) -> [String]? {
         guard let ids = ids else { return nil }
-        if ids.isEmpty {
-            // Если массив пуст — значит выбран мастер-пункт «Все».
-            // Возвращаем массив, содержащий название этого первого пункта (например, «Все роли»)
+        let concreteIds = Set(options.dropFirst().map { $0.id })
+        if ids.isEmpty || (!concreteIds.isEmpty && concreteIds.isSubset(of: Set(ids))) {
+            // Пустой массив или все конкретные пункты — это мастер-пункт «Все».
+            // Возвращаем название первого пункта («Все» / «Все роли»), а не перечисление.
             return options.first.map { [$0.title] } ?? []
         }
         // Мапим выбранные ID в их локализованные названия из справочника
@@ -464,7 +465,8 @@ final class CreateEventNode: ASDisplayNode {
         return imageView
     }()
 
-    private var rateCurrency: DivoCurrency = .usd
+    private var rateCurrencyCode: String = DivoCurrency.defaultCode
+    private var currencyCodes: [String] = []
 
     private var rateTime = FilterRowView(title: DivoStrings.paymentType)
     private var rateTimeId: String?
@@ -485,15 +487,13 @@ final class CreateEventNode: ASDisplayNode {
         return fallback ?? ""
     }
     
-    private let publicEventSwitch: UISwitch = UISwitch()
-
     var galleryItems: [EventGalleryItem] = []
     
     private let galleryLabel: UILabel = {
         let label = UILabel()
         label.textColor = DivoColorPalette.primaryText.withAlphaComponent(0.6)
         label.font = Font.regular(14)
-        label.text = DivoStrings.galleryCreateEvent + " *"
+        label.text = DivoStrings.galleryCreateEvent
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -583,7 +583,7 @@ final class CreateEventNode: ASDisplayNode {
     var onGalleryItemTapped: ((String) -> Void)?
     var retryLoadEventData: (() -> Void)?
 
-    private let countryRow = FilterRowView(title: DivoStrings.debugCountry + " *")
+    private let countryRow = FilterRowView(title: DivoStrings.debugCountry)
     lazy var countryOptions: [FilterOptionItem] = {
         var options: [FilterOptionItem] = []
         options.append(contentsOf: CountryHelper.getAllCountries())
@@ -610,7 +610,9 @@ final class CreateEventNode: ASDisplayNode {
         didSet {
             avatarImageView.layer.borderColor = DivoColorPalette.cardBackground.cgColor
             avatarImageView.image = currentPhoto
-            avatarImageView.applyAvatarTopCropIfNeeded(image: currentPhoto)
+            // Как на Android (ContentScale.Crop, Alignment.Center): фото центрируется в круге,
+            // без верхнего кропа портретных снимков.
+            avatarImageView.layer.contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
             chanceCenterPhotoView.isHidden = currentPhoto != nil
             chancePhotoView.isHidden = currentPhoto == nil
             validateCurrentStep()
@@ -675,7 +677,6 @@ final class CreateEventNode: ASDisplayNode {
         let paymentFrequency: Int?
         let paymentFrequencyTitle: String?
         let currency: String?
-        let isPublic: Bool?
         let cityId: Int?
         let address: String?
     }
@@ -720,7 +721,7 @@ final class CreateEventNode: ASDisplayNode {
 
         eventTimeTo = DateSelectionControl(placeholder: Int32(Date().timeIntervalSince1970), localeIdentifier: DivoStrings.current.localeIdentifier, isTime: true)
  
-        self.requirementsTextField = DivoTextView(title: DivoStrings.requirementsCreateEvent + " *", initialText: "", placeholder: DivoStrings.placeholderRequirementsCreateEvent)
+        self.requirementsTextField = DivoTextView(title: DivoStrings.requirementsCreateEvent, initialText: "", placeholder: DivoStrings.placeholderRequirementsCreateEvent)
         self.requirementsTextField.textView.text = DivoStrings.placeholderRequirementsCreateEvent
         self.requirementsTextField.textView.textColor = DivoColorPalette.primaryText.withAlphaComponent(0.4)
 
@@ -812,7 +813,6 @@ final class CreateEventNode: ASDisplayNode {
         eventAddressTextField.textField.addTarget(self, action: #selector(validateCurrentStep), for: .editingChanged)
         rateTextField.addTarget(self, action: #selector(switchChange), for: .editingChanged)
         paidEventSwitch.addTarget(self, action: #selector(switchChange), for: .valueChanged)
-        publicEventSwitch.addTarget(self, action: #selector(switchChange), for: .valueChanged)
         NotificationCenter.default.addObserver(self, selector: #selector(validateCurrentStep), name: UITextView.textDidChangeNotification, object: aboutEventTextField.textView)
         NotificationCenter.default.addObserver(self, selector: #selector(validateCurrentStep), name: UITextView.textDidChangeNotification, object: requirementsTextField.textView)
 
@@ -1256,19 +1256,6 @@ final class CreateEventNode: ASDisplayNode {
             paidFieldsStack.leadingAnchor.constraint(equalTo: rateTimeRowContainer.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
             paidFieldsStack.bottomAnchor.constraint(equalTo: rateTimeRowContainer.bottomAnchor),
             paidFieldsStack.topAnchor.constraint(equalTo: rateTimeRowContainer.topAnchor),
-        ])
-
-        let publicEventContainer = UIView()
-        publicEventContainer.translatesAutoresizingMaskIntoConstraints = false
-        let publicEventUI = makeSwitchRow(title: DivoStrings.publicEvent, subtitle: DivoStrings.visibleAllUsers, uiSwitch: publicEventSwitch)
-        publicEventUI.translatesAutoresizingMaskIntoConstraints = false
-        publicEventContainer.addSubview(publicEventUI)
-        step3StackView.addArrangedSubview(publicEventContainer)
-        NSLayoutConstraint.activate([
-            publicEventUI.trailingAnchor.constraint(equalTo: publicEventContainer.trailingAnchor, constant: -DivoDesignTokens.Spacing.m),
-            publicEventUI.leadingAnchor.constraint(equalTo: publicEventContainer.leadingAnchor, constant: DivoDesignTokens.Spacing.m),
-            publicEventUI.bottomAnchor.constraint(equalTo: publicEventContainer.bottomAnchor),
-            publicEventUI.topAnchor.constraint(equalTo: publicEventContainer.topAnchor),
         ])
 
         // Панели доп. фото скрыты (паритет с Android 34649ba7c): остаётся только обложка на шаге 1.
@@ -1754,12 +1741,12 @@ final class CreateEventNode: ASDisplayNode {
             type: eventTypeId.flatMap { Int($0) } ?? 0,
             typeTitle: eventTypeTitle,
             name: nameEventTextField.textField.text?.trimmingCharacters(in: .whitespaces),
-            description: aboutEventTextField.text,
+            description: normalizedEventDescription,
             date: dateString,
             endDate: endDateString,
             role: resolvedSelection(whoCanApplyIds, options: roleOptions),
             maxAttendees: maxParticipants,
-            requirements: requirementsTextField.text.trimmingCharacters(in: .whitespaces),
+            requirements: normalizedEventRequirements,
             genderId: resolvedSelection(genderDropdownIds, options: genderOptions),
             genderTitle: genderDropdownTitles,
             selectionFormatId: selectionFormatId,
@@ -1785,8 +1772,8 @@ final class CreateEventNode: ASDisplayNode {
             paymentType: paidEventSwitch.isOn ? 1 : 2,
             paymentFrequency: Int(rateTimeId ?? "1"),
             paymentFrequencyTitle: rateTimeTitle,
-            currency: rateCurrency.code,
-            isPublic: publicEventSwitch.isOn,
+            currency: rateCurrencyCode,
+            isPublic: true,
             cityId: self.cityId.flatMap(Int.init) ?? 1,
             address: trimmedEventAddress.isEmpty ? nil : trimmedEventAddress
         )
@@ -1932,6 +1919,19 @@ final class CreateEventNode: ASDisplayNode {
                 FilterOptionItem(id: gender.id, title: gender.title)
             )
         }
+    }
+
+    /// Список валют с бэка (/dictionary/currencies): коды ISO 4217 (USD, EUR, RUB…).
+    func configureCurrencyDictionaries(_ dict: CurrencyDictionaryResponse) {
+        let codes = dict.data
+            .map { $0.id.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() }
+            .filter { !$0.isEmpty }
+        guard !codes.isEmpty else { return }
+        self.currencyCodes = codes
+        if !codes.contains(self.rateCurrencyCode) {
+            self.rateCurrencyCode = codes.contains(DivoCurrency.defaultCode) ? DivoCurrency.defaultCode : codes[0]
+        }
+        self.updateCurrencyUI()
     }
 
     /// Дефолтные значения параметров шага 2: мультивыборы → «Все»
@@ -2156,11 +2156,27 @@ final class CreateEventNode: ASDisplayNode {
         eventAddressTextField.textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
+    /// DivoTextView держит подсказку обычным текстом, пока поле не редактировали, —
+    /// для необязательных полей она не должна уходить на бэк как значение.
+    private var normalizedEventDescription: String {
+        let text = aboutEventTextField.text
+        return text == DivoStrings.placeholderDescriptionCreateEvent ? "" : text
+    }
+
+    private var normalizedEventRequirements: String? {
+        let text = requirementsTextField.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty || text == DivoStrings.placeholderRequirementsCreateEvent {
+            return nil
+        }
+        return text
+    }
+
     func collectEventData() throws -> CreateEventRequest {
         
         let title = nameEventTextField.textField.text ?? ""
-        let description = aboutEventTextField.text
-        let eventTypeId = Int(eventTypeId ?? "0") ?? 0
+        let description = normalizedEventDescription
+        // Тип события необязателен в форме: если не выбран — берём первый активный тип.
+        let resolvedTypeId = eventTypeId.flatMap { Int($0) } ?? eventTypeItems.first?.id ?? 0
 
         let dateObj = Date(timeIntervalSince1970: TimeInterval(eventDateInt))
         let timeObj = Date(timeIntervalSince1970: TimeInterval(eventTimeInt))
@@ -2197,20 +2213,24 @@ final class CreateEventNode: ASDisplayNode {
         deadlineFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         let deadlineDateString = formatter.string(from: deadlineFinalDate)
         
-        let cityId = self.cityId.flatMap(Int.init) ?? 1
-        // Адрес проведения — свободный текст (паритет с Android): уходит в address.street,
-        // formatted дублирует его либо (когда поле пустое) имя города. Координаты не геокодим
-        // (на Android FIXME с 0.0) — шлём null.
+        let resolvedCityId = self.cityId.flatMap(Int.init)
+        // Место проведения необязательно: если не выбраны ни город, ни адрес — не отправляем address.
+        // Если адрес задан — уходит в address.street, formatted дублирует его либо имя города.
         let addressText = trimmedEventAddress
-        let address = EventAddressRequest(
-            street: addressText.isEmpty ? nil : addressText,
-            house: nil,
-            apartment: nil,
-            formatted: addressText.isEmpty ? cityTitle : addressText,
-            latitude: nil,
-            longitude: nil,
-            cityId: cityId
-        )
+        let address: EventAddressRequest?
+        if addressText.isEmpty && resolvedCityId == nil {
+            address = nil
+        } else {
+            address = EventAddressRequest(
+                street: addressText.isEmpty ? nil : addressText,
+                house: nil,
+                apartment: nil,
+                formatted: addressText.isEmpty ? cityTitle : addressText,
+                latitude: nil,
+                longitude: nil,
+                cityId: resolvedCityId
+            )
+        }
         
         var eventFiles: [EventFileRequest] = []
         var currentOrder = 0
@@ -2257,12 +2277,12 @@ final class CreateEventNode: ASDisplayNode {
         // в поле остаётся старая сумма и путает статус оплаты.
         let cost = paymentType == 1 ? ((costClean == "" || costClean == nil) ? nil : costClean) : nil
         
-        let requirements = requirementsTextField.text == "" ? nil : requirementsTextField.text
+        let requirements = normalizedEventRequirements
         
         return CreateEventRequest(
             title: title,
             description: description,
-            typeId: eventTypeId,
+            typeId: resolvedTypeId,
             date: dateString,
             dateTo: dateToString,
             address: address,
@@ -2270,8 +2290,8 @@ final class CreateEventNode: ASDisplayNode {
             paymentType: paymentType,
             paymentFrequency: Int(rateTimeId ?? "1"),
             cost: cost,
-            currency: paidEventSwitch.isOn ? rateCurrency.code : nil,
-            isPublic: publicEventSwitch.isOn,
+            currency: paidEventSwitch.isOn ? rateCurrencyCode : nil,
+            isPublic: true,
             ndaRequired: ndaSwitch.isOn,
             applicationDeadline: deadlineDateString,
             maxAttendees: maxParticipants,
@@ -2301,7 +2321,7 @@ final class CreateEventNode: ASDisplayNode {
         
         let title = nameEventTextField.textField.text ?? ""
         let description = aboutEventTextField.text
-        let requirements = requirementsTextField.text
+        let requirements = normalizedEventRequirements
 
         let dateObj = Date(timeIntervalSince1970: TimeInterval(eventDateInt))
         let timeObj = Date(timeIntervalSince1970: TimeInterval(eventTimeInt))
@@ -2322,20 +2342,24 @@ final class CreateEventNode: ASDisplayNode {
 
         let dateDeadlineString = formatter.string(from: finalDeadlineDate)
 
-        let cityId = self.cityId.flatMap(Int.init) ?? 1
-        // Адрес проведения — свободный текст (паритет с Android): уходит в address.street,
-        // formatted дублирует его либо (когда поле пустое) имя города. Координаты не геокодим
-        // (на Android FIXME с 0.0) — шлём null.
+        let resolvedCityId = self.cityId.flatMap(Int.init)
+        // Место проведения необязательно: если не выбраны ни город, ни адрес — не отправляем address.
+        // Если адрес задан — уходит в address.street, formatted дублирует его либо имя города.
         let addressText = trimmedEventAddress
-        let address = EventAddressRequest(
-            street: addressText.isEmpty ? nil : addressText,
-            house: nil,
-            apartment: nil,
-            formatted: addressText.isEmpty ? cityTitle : addressText,
-            latitude: nil,
-            longitude: nil,
-            cityId: cityId
-        )
+        let address: EventAddressRequest?
+        if addressText.isEmpty && resolvedCityId == nil {
+            address = nil
+        } else {
+            address = EventAddressRequest(
+                street: addressText.isEmpty ? nil : addressText,
+                house: nil,
+                apartment: nil,
+                formatted: addressText.isEmpty ? cityTitle : addressText,
+                latitude: nil,
+                longitude: nil,
+                cityId: resolvedCityId
+            )
+        }
         
         var eventFiles: [EventFileRequest] = []
         var currentOrder = 0
@@ -2392,11 +2416,12 @@ final class CreateEventNode: ASDisplayNode {
         let costClean = rateTextField.text?.replacingOccurrences(of: "\u{00a0}", with: "").replacingOccurrences(of: " ", with: "")
         let cost = paymentType == 1 ? ((costClean == "" || costClean == nil) ? nil : costClean) : nil
         
+        let resolvedTypeId = eventTypeId.flatMap { Int($0) } ?? eventTypeItems.first?.id ?? 0
         return CreateEventPreview(
             title: title,
             description: description,
-            type: eventTypeTitle ?? DivoStrings.eventFallbackName,
-            typeId: Int(eventTypeId ?? "0") ?? 0,
+            type: eventTypeTitle ?? eventTypeItems.first?.title ?? DivoStrings.eventFallbackName,
+            typeId: resolvedTypeId,
             date: dateString,
             address: address,
             countryCode: countryCode,
@@ -2404,8 +2429,8 @@ final class CreateEventNode: ASDisplayNode {
             files: eventFiles,
             isFree: !paidEventSwitch.isOn,
             cost: cost,
-            currency: paymentType == 1 ? rateCurrency.code : nil,
-            isPublic: publicEventSwitch.isOn,
+            currency: paymentType == 1 ? rateCurrencyCode : nil,
+            isPublic: true,
             ndaRequired: ndaSwitch.isOn,
             applicationDeadline: dateDeadlineString,
             maxAttendees: maxParticipants ?? 0,
@@ -2568,11 +2593,10 @@ final class CreateEventNode: ASDisplayNode {
         
         paidEventSwitch.isOn = detail.paymentType?.id == 1
         rateTextField.text = formatCost(detail.cost)
-        rateCurrency = DivoCurrency(code: detail.currency)
+        rateCurrencyCode = DivoCurrency(code: detail.currency).code
         rateTimeId = String(detail.paymentFrequency?.id ?? 0)
         rateTimeTitle = localizedRateTimeTitle(id: rateTimeId, fallback: detail.paymentFrequency?.title)
         
-        publicEventSwitch.isOn = detail.isPublic ?? false
         
         // Дозаполняем пустые/нулевые поля шага 2 дефолтами (мультивыборы → «Все»,
         // диапазоны → полный диапазон). До снятия initialSnapshot, чтобы
@@ -2736,11 +2760,10 @@ final class CreateEventNode: ASDisplayNode {
         
         paidEventSwitch.isOn = initialSnapshot?.paymentType == 1
         rateTextField.text = initialSnapshot?.cost
-        rateCurrency = DivoCurrency(code: initialSnapshot?.currency)
+        rateCurrencyCode = DivoCurrency(code: initialSnapshot?.currency).code
         rateTimeId = String(initialSnapshot?.paymentFrequency ?? 0)
         rateTimeTitle = localizedRateTimeTitle(id: rateTimeId, fallback: initialSnapshot?.paymentFrequencyTitle)
         
-        publicEventSwitch.isOn = initialSnapshot?.isPublic ?? false
         
         updateDropdownsUI()
         updateAppearanceValues()
@@ -2978,25 +3001,26 @@ final class CreateEventNode: ASDisplayNode {
         presentSheet(vc)
     }
 
-    /// Валюту ставки выбираем из фиксированного списка — она уходит на бэк кодом ISO 4217.
+    /// Валюту ставки выбираем из списка с сервера (/dictionary/currencies) — показываем
+    /// международные аббревиатуры (USD, EUR, RUB…), на бэк уходит код ISO 4217.
     @objc private func rateCurrencyTapped() {
         self.view.endEditing(true)
 
-        let options = DivoCurrency.allCases.map { FilterOptionItem(id: $0.code, title: "\($0.code) — \($0.title)") }
+        let codes = currencyCodes.isEmpty ? [rateCurrencyCode] : currencyCodes
+        let options = codes.map { FilterOptionItem(id: $0, title: $0) }
         let vc = FilterOptionsController(
             title: DivoStrings.currency,
             options: options,
-            selectedOptionIds: [rateCurrency.code],
+            selectedOptionIds: [rateCurrencyCode],
             isMultiSelect: false,
-            showSearch: false,
+            showSearch: true,
             isOpenPresent: true,
             isResetButton: false,
         )
 
         vc.onSave = { [weak self] selectedItems in
-            guard let self, let selected = selectedItems.first,
-                  let currency = DivoCurrency(rawValue: selected.id) else { return }
-            self.rateCurrency = currency
+            guard let self, let selected = selectedItems.first else { return }
+            self.rateCurrencyCode = DivoCurrency(code: selected.id).code
             self.updateCurrencyUI()
         }
 
@@ -3004,7 +3028,7 @@ final class CreateEventNode: ASDisplayNode {
     }
 
     private func updateCurrencyUI() {
-        rateCurrencyLabel.text = rateCurrency.symbol
+        rateCurrencyLabel.text = rateCurrencyCode
     }
     
     @objc private func hairLengthDropdownTapped() {
@@ -3089,13 +3113,7 @@ final class CreateEventNode: ASDisplayNode {
         
         switch currentStep {
         case 1:
-            let hasPhoto = currentPhoto != nil || avatarFileUuid != nil
-            let hasEventType = eventTypeId != nil && !eventTypeId!.isEmpty
-            let hasName = !(nameEventTextField.textField.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-            
-            let descText = aboutEventTextField.textView.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let hasDesc = !descText.isEmpty && descText != DivoStrings.placeholderDescriptionCreateEvent
-            
+            // Обязательны только дата/время начала и конца события и дата/время окончания подачи заявок.
             let hasDate = eventDateInt > 0
             let hasTime = eventTimeInt > 0
             let hasEndDate = eventDateToInt > 0
@@ -3105,33 +3123,21 @@ final class CreateEventNode: ASDisplayNode {
                       let end = combinedTimestamp(date: eventDateToInt, time: eventTimeToInt) else { return false }
                 return end >= start
             }()
-            let hasCountry = countryId != nil && !countryId!.isEmpty
-            let hasCity = cityId != nil && !cityId!.isEmpty
-            let hasAddress = !trimmedEventAddress.isEmpty
             let hasDeadlineDate = deadlineDateInt > 0
             let hasDeadlineTime = deadlineTimeInt > 0
             
-            isValid = hasPhoto && hasEventType && hasName && hasDesc && hasDate && hasTime && hasEndDate && hasEndTime && isEndNotBeforeStart && hasCountry && hasCity && hasAddress && hasDeadlineDate && hasDeadlineTime
+            isValid = hasDate && hasTime && hasEndDate && hasEndTime && isEndNotBeforeStart && hasDeadlineDate && hasDeadlineTime
             
         case 2:
-            // На шаге 2 обязательны только гендер (target gender) и возраст;
-            // роли, лимит участников, требования и остальные параметры — опциональны.
-            let hasGender = targetGenderId != nil && !(targetGenderId?.isEmpty ?? true)
+            // На шаге 2 обязателен только возраст; остальные параметры — опциональны.
             let hasAge = selectedAge.map { $0.lowerBound > 0 && $0.upperBound > 0 } ?? false
             
-            isValid = hasGender && hasAge
+            isValid = hasAge
             
         case 3:
-            var hasRate = true
-            
+            // Все поля шага 3 необязательны; в редактировании кнопка активна только при изменениях.
             rateTimeRowContainer.isHidden = !paidEventSwitch.isOn
-            if paidEventSwitch.isOn {
-                hasRate = !(rateTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-            }
-            
-            // Панели доп. фото скрыты (паритет с Android 34649ba7c): обложка обязательна
-            // на шаге 1, доп. фото не требуются.
-            isValid = hasRate && self.hasChanges
+            isValid = self.hasChanges
             
         default:
             isValid = true

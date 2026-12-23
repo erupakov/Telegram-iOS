@@ -356,6 +356,15 @@ public struct GenderOption: Codable {
     public let title: String
 }
 
+public struct CurrencyDictionaryResponse: Codable {
+    public let data: [CurrencyOption]
+}
+
+public struct CurrencyOption: Codable {
+    public let id: String
+    public let title: String
+}
+
 public struct AgencyListRequest: Encodable {
     public let offset: Int
     public let limit: Int

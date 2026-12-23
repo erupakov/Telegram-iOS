@@ -224,6 +224,10 @@ public struct EventFullModelAttributes: Decodable {
     public let hairColor: [EventFullIdTitle]?
     public let hairLength: [EventFullIdTitle]?
     public let eyeColor: [EventFullIdTitle]?
+    /// В форме выбрано «Все» — в деталях показываем одно слово «Все» вместо перечисления.
+    public let hairColorAll: Bool?
+    public let hairLengthAll: Bool?
+    public let eyeColorAll: Bool?
     public let measuringSystem: String?
     /// How the casting takes place: open_call, go_see_invite_only, online_self_tape, client_casting, agency_casting
     public let selectionFormat: String?
@@ -289,7 +293,7 @@ public struct CreateEventPreview: Codable {
     public let type: String
     public let typeId: Int
     public let date: String
-    public let address: EventAddressRequest
+    public let address: EventAddressRequest?
     public let countryCode: String?
     public let cityName: String?
     public let files: [EventFileRequest]
@@ -325,7 +329,7 @@ public struct CreateEventPreview: Codable {
         type: String,
         typeId: Int,
         date: String,
-        address: EventAddressRequest,
+        address: EventAddressRequest?,
         countryCode: String?,
         cityName: String?,
         files: [EventFileRequest],
@@ -394,7 +398,7 @@ public struct CreateEventRequest: Codable {
     public let typeId: Int
     public let date: String
     public let dateTo: String
-    public let address: EventAddressRequest
+    public let address: EventAddressRequest?
     public let files: [EventFileRequest]
 
     public let paymentType: Int?
@@ -433,7 +437,7 @@ public struct CreateEventRequest: Codable {
         typeId: Int,
         date: String,
         dateTo: String,
-        address: EventAddressRequest,
+        address: EventAddressRequest?,
         files: [EventFileRequest],
         paymentType: Int?,
         paymentFrequency: Int?,
@@ -503,7 +507,7 @@ public struct EventAddressRequest: Codable {
     public let formatted: String?
     public let latitude: Double?
     public let longitude: Double?
-    public let cityId: Int
+    public let cityId: Int?
 
     public init(
         street: String?,
@@ -512,7 +516,7 @@ public struct EventAddressRequest: Codable {
         formatted: String?,
         latitude: Double?,
         longitude: Double?,
-        cityId: Int
+        cityId: Int?
     ) {
         self.street = street
         self.house = house

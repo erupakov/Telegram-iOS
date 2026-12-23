@@ -19,13 +19,14 @@ public enum DivoEventSelectionFormat {
             DivoEventAttributeOption(id: "go_see_invite_only", title: DivoStrings.selectionFormatGoSee),
             DivoEventAttributeOption(id: "online_self_tape", title: DivoStrings.selectionFormatOnlineSelfTape),
             DivoEventAttributeOption(id: "client_casting", title: DivoStrings.selectionFormatClientCasting),
-            DivoEventAttributeOption(id: "agency_casting", title: DivoStrings.selectionFormatAgencyCasting),
-            DivoEventAttributeOption(id: "other", title: DivoStrings.selectionFormatOther)
+            DivoEventAttributeOption(id: "agency_casting", title: DivoStrings.selectionFormatAgencyCasting)
         ]
     }
 
     public static func title(for id: String?) -> String? {
         guard let id, !id.isEmpty else { return nil }
+        // Legacy-значение: в пикере создания больше не предлагается, но старые события показываем.
+        if id == "other" { return DivoStrings.selectionFormatOther }
         return options.first(where: { $0.id == id })?.title
     }
 }
@@ -41,8 +42,7 @@ public enum DivoEventTargetGender {
             DivoEventAttributeOption(id: "male", title: DivoStrings.targetGenderMale),
             DivoEventAttributeOption(id: "non_binary", title: DivoStrings.targetGenderNonBinary),
             DivoEventAttributeOption(id: "transgender_female", title: DivoStrings.targetGenderTransgenderFemale),
-            DivoEventAttributeOption(id: "transgender_male", title: DivoStrings.targetGenderTransgenderMale),
-            DivoEventAttributeOption(id: "other", title: DivoStrings.targetGenderOther)
+            DivoEventAttributeOption(id: "transgender_male", title: DivoStrings.targetGenderTransgenderMale)
         ]
     }
 
@@ -54,8 +54,9 @@ public enum DivoEventTargetGender {
     public static func title(for id: String?) -> String? {
         guard let id, !id.isEmpty else { return nil }
         if id == allId { return DivoStrings.debugAll }
-        // Legacy-значение до объединения custom и other.
-        if id == "custom" { return DivoStrings.targetGenderOther }
+        // Legacy-значения (other и старый custom): в пикере больше не предлагаются,
+        // но старые события показываем по-человечески.
+        if id == "other" || id == "custom" { return DivoStrings.targetGenderOther }
         return options.first(where: { $0.id == id })?.title
     }
 }
