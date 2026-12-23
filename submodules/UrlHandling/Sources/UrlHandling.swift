@@ -1450,6 +1450,17 @@ public func resolveUrlImpl(context: AccountContext, peerId: PeerId?, url: String
                 }
             }
             
+            // DIVO: ссылки «Поделиться» (t.divo.global/profile|event/{id}) не username'ы Telegram —
+            // отдаём их наружу, чтобы openExternalUrlImpl открыл экран профиля/события в приложении.
+            if let urlValue = URL(string: url), let host = urlValue.host?.lowercased(),
+               ["t.divo.global", "divo.global", "www.divo.global", "divo.fashion", "www.divo.fashion", "api.divo.fashion", "api-stage.divo.fashion"].contains(host) {
+                let pathComponents = urlValue.pathComponents.filter { $0 != "/" }
+                if pathComponents.count == 2,
+                   ["profile", "event"].contains(pathComponents[0].lowercased()),
+                   Int(pathComponents[1]) != nil {
+                    return .single(.result(.externalUrl(urlValue.absoluteString)))
+                }
+            }
             for basePath in baseTelegramMePaths {
                 for scheme in schemes {
                     let basePrefix = scheme + basePath + "/"

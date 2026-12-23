@@ -623,7 +623,7 @@ public enum DivoStrings {
     public static var eventTime: String { L(en: "Event Time", ru: "Время события", es: "Hora del evento", pt: "Hora do evento", zh: "活动时间", fr: "Heure de l’événement") }
     public static var eventEndDate: String { L(en: "Event End Date", ru: "Дата завершения события", es: "Fecha de fin del evento", pt: "Data de fim do evento", zh: "活动结束日期", fr: "Date de fin de l’événement") }
     public static var eventEndTime: String { L(en: "Event End Time", ru: "Время завершения события", es: "Hora de fin del evento", pt: "Horário de fim do evento", zh: "活动结束时间", fr: "Heure de fin de l’événement") }
-    public static var eventAddressTitle: String { L(en: "Address * / Link", ru: "Адрес * / Ссылка", es: "Dirección * / Enlace", pt: "Endereço * / Link", zh: "地址 * / 链接", fr: "Adresse * / Lien") }
+    public static var eventAddressTitle: String { L(en: "Address / Link", ru: "Адрес / Ссылка", es: "Dirección / Enlace", pt: "Endereço / Link", zh: "地址 / 链接", fr: "Adresse / Lien") }
     public static var eventAddressPlaceholder: String { L(en: "Street, house, apartment", ru: "Улица, дом, квартира", es: "Calle, casa, apartamento", pt: "Rua, casa, apartamento", zh: "街道、房屋、公寓", fr: "Rue, bâtiment, appartement") }
     public static var venueOfEvent: String { L(en: "Venue of the event", ru: "Место проведения", es: "Lugar del evento", pt: "Local do evento", zh: "活动地点", fr: "Lieu de l’événement") }
     public static var chooseCountry: String { L(en: "Choose a country", ru: "Выберите страну", es: "Elija un país", pt: "Escolha um país", zh: "选择国家", fr: "Choisissez un pays") }
@@ -643,7 +643,7 @@ public enum DivoStrings {
     public static var age: String { L(en: "Age", ru: "Возраст", es: "Edad", pt: "Idade", zh: "年龄", fr: "Âge") }
     public static var previousEvents: String { L(en: "PREVIOUS EVENTS", ru: "ПРОШЕДШИЕ МЕРОПРИЯТИЯ", es: "EVENTOS ANTERIORES", pt: "EVENTOS ANTERIORES", zh: "往期活动", fr: "ÉVÉNEMENTS PASSÉS") }
     public static var filterBy: String { L(en: "Filter by:", ru: "Фильтр:", es: "Filtrar por:", pt: "Filtrar por:", zh: "筛选：", fr: "Filtrer par :") }
-    public static var location: String { L(en: "Location", ru: "Местоположение", es: "Ubicación", pt: "Localização", zh: "位置", fr: "Lieu") }
+    public static var location: String { L(en: "Location", ru: "Место проведения", es: "Ubicación", pt: "Localização", zh: "地点", fr: "Lieu") }
     public static var allTypes: String { L(en: "All types", ru: "Все типы", es: "Todos los tipos", pt: "Todos os tipos", zh: "所有类型", fr: "Tous les types") }
     public static var dateRange: String { L(en: "Date Range", ru: "Диапазон дат", es: "Rango de fechas", pt: "Intervalo de datas", zh: "日期范围", fr: "Plage de dates") }
     public static var from: String { L(en: "From", ru: "От", es: "Desde", pt: "De", zh: "从", fr: "De") }
@@ -651,7 +651,7 @@ public enum DivoStrings {
     public static var applyFilter: String { L(en: "Apply filter", ru: "Применить фильтр", es: "Aplicar filtro", pt: "Aplicar filtro", zh: "应用筛选", fr: "Appliquer le filtre") }
     public static var whoCanApply: String { L(en: "Who can apply", ru: "Кто может подать заявку", es: "Quién puede aplicar", pt: "Quem pode se inscrever", zh: "谁可以申请", fr: "Qui peut postuler") }
     public static var maxParticipants: String { L(en: "Application limit", ru: "Лимит заявок", es: "Límite de solicitudes", pt: "Limite de inscrições", zh: "申请名额上限", fr: "Limite de candidatures") }
-    public static var descriptionCreateEvent: String { L(en: "Description *", ru: "Описание *", es: "Descripción *", pt: "Descrição *", zh: "描述 *", fr: "Description *") }
+    public static var descriptionCreateEvent: String { L(en: "Description", ru: "Описание", es: "Descripción", pt: "Descrição", zh: "描述", fr: "Description") }
     public static var placeholderDescriptionCreateEvent: String { L(en: "Description about event", ru: "Описание события", es: "Descripción del evento", pt: "Descrição do evento", zh: "活动描述", fr: "Description de l’événement") }
     public static var requirementsCreateEvent: String { L(en: "Requirements", ru: "Требования", es: "Requisitos", pt: "Requisitos", zh: "要求", fr: "Exigences") }
     public static var placeholderRequirementsCreateEvent: String { L(en: "Description about requirements", ru: "Описание требований", es: "Descripción de requisitos", pt: "Descrição dos requisitos", zh: "要求描述", fr: "Description des exigences") }
@@ -677,7 +677,7 @@ public enum DivoStrings {
     public static var publicEvent: String { L(en: "Public event", ru: "Публичное мероприятие", es: "Evento público", pt: "Evento público", zh: "公开活动", fr: "Événement public") }
     public static var visibleAllUsers: String { L(en: "Visible to all users", ru: "Видно всем пользователям", es: "Visible para todos los usuarios", pt: "Visível para todos os usuários", zh: "对所有用户可见", fr: "Visible par tous les utilisateurs") }
     public static var galleryCreateEvent: String { L(en: "Events Photo Gallery", ru: "Фотогалерея событий", es: "Galería de fotos de eventos", pt: "Galeria de fotos de eventos", zh: "活动照片画廊", fr: "Galerie photos de l’événement") }
-    public static var eventName: String { L(en: "Brand or event name *", ru: "Название бренда или события *", es: "Nombre de la marca o del evento *", pt: "Nome da marca ou do evento *", zh: "品牌或活动名称 *", fr: "Nom de la marque ou de l’événement *") }
+    public static var eventName: String { L(en: "Brand or event name", ru: "Название бренда или события", es: "Nombre de la marca o del evento", pt: "Nome da marca ou do evento", zh: "品牌或活动名称", fr: "Nom de la marque ou de l’événement") }
     public static var addPhotoEvent: String { L(en: "Upload event photos", ru: "Загрузить фото события", es: "Subir fotos del evento", pt: "Carregar fotos do evento", zh: "上传活动照片", fr: "Téléchargez les photos de l’événement") }
     public static var paidEvent: String { L(en: "Work fee", ru: "Гонорар за работу", es: "Honorarios por trabajo", pt: "Cachê pelo trabalho", zh: "工作酬金", fr: "Honoraires pour le travail") }
     public static var paid: String { L(en: "Paid", ru: "Платно", es: "De pago", pt: "Pago", zh: "付费", fr: "Payant") }

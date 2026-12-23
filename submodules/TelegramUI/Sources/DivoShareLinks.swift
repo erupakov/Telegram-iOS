@@ -12,9 +12,12 @@ import EventsUI
 func divoShareLinkTarget(context: AccountContext, url: URL) -> (tabIndex: Int, controller: ViewController)? {
     guard let host = url.host?.lowercased(),
           host == DivoConfig.shareHost.lowercased()
+              || host == "divo.global"
+              || host == "www.divo.global"
               || host == "divo.fashion"
               || host == "www.divo.fashion"
-              || host == "api.divo.fashion" else {
+              || host == "api.divo.fashion"
+              || host == "api-stage.divo.fashion" else {
         return nil
     }
 

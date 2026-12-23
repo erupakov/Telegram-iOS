@@ -773,8 +773,9 @@ final class EventDetailControllerNode: ASDisplayNode {
         setupCounterActionsContainer()
         setupEventType()
         setupProfileHeaderContainer()
-        setupAddressContainer()
         setupEventInfoWrapper()
+        // «Место проведения» — непосредственно над секцией «Отклики / Макс мест».
+        setupAddressContainer()
 
         scrollView.insertSubview(whiteSheetBackground, belowSubview: contentViewStack)
 
@@ -1099,8 +1100,8 @@ final class EventDetailControllerNode: ASDisplayNode {
         contentViewStack.setCustomSpacing(DivoDesignTokens.Spacing.m, after: profileHeaderShimmerView)
     }
 
-    /// Карточка адреса (паритет с Android AddressCard, 34649ba7c): между шапкой события и
-    /// строкой дедлайна/заявки; вся карточка тапается — открывает карты. Скрыта без адреса.
+    /// Карточка «Место проведения» (паритет с Android AddressCard, 34649ba7c): над секцией
+    /// «Отклики / Макс мест»; вся карточка тапается — открывает карты. Скрыта без адреса.
     private func setupAddressContainer() {
         addressContainer.addSubview(addressView)
         contentViewStack.addArrangedSubview(addressContainer)
@@ -1654,7 +1655,16 @@ final class EventDetailControllerNode: ASDisplayNode {
         var items: [AppearanceAttribute] = []
 
         if let roles = attributes?.role {
-            let rolesTitles = roles.compactMap { DivoEventRoles.title(for: $0) }.joined(separator: ", ")
+            // «Все роли» (выбор мастер-пункта) показываем одним словом «Все».
+            let iosAllRoles = Set(DivoEventRoles.options.dropFirst().map { $0.id })
+            let androidAllRoles: Set<String> = ["model", "new_face", "fan"]
+            let roleIds = Set(roles)
+            let isAllRoles = !roleIds.isEmpty && (
+                iosAllRoles.isSubset(of: roleIds) || androidAllRoles.isSubset(of: roleIds)
+            )
+            let rolesTitles = isAllRoles
+                ? DivoStrings.debugAll
+                : roles.compactMap { DivoEventRoles.title(for: $0) }.joined(separator: ", ")
             
             if !rolesTitles.isEmpty {
                 items.append(.init(title: DivoStrings.debugRole, value: rolesTitles))
@@ -1706,21 +1716,27 @@ final class EventDetailControllerNode: ASDisplayNode {
 
 
         if let hairColor = attributes?.hairColor {
-            let hairColorTitles = hairColor.compactMap { $0.title }.joined(separator: ", ")
+            let hairColorTitles = attributes?.hairColorAll == true
+                ? DivoStrings.debugAll
+                : hairColor.compactMap { $0.title }.joined(separator: ", ")
             if !hairColorTitles.isEmpty {
                 items.append(.init(title: DivoStrings.attrHairColor, value: hairColorTitles))
             }
         }
         
         if let hairLength = attributes?.hairLength {
-            let hairLengthTitles = hairLength.compactMap { $0.title }.joined(separator: ", ")
+            let hairLengthTitles = attributes?.hairLengthAll == true
+                ? DivoStrings.debugAll
+                : hairLength.compactMap { $0.title }.joined(separator: ", ")
             if !hairLengthTitles.isEmpty {
                 items.append(.init(title: DivoStrings.attrHairLength, value: hairLengthTitles))
             }
         }
         
         if let eyeColor = attributes?.eyeColor {
-            let eyeColorTitles = eyeColor.compactMap { $0.title }.joined(separator: ", ")
+            let eyeColorTitles = attributes?.eyeColorAll == true
+                ? DivoStrings.debugAll
+                : eyeColor.compactMap { $0.title }.joined(separator: ", ")
             if !eyeColorTitles.isEmpty {
                 items.append(.init(title: DivoStrings.attrEyeColor, value: eyeColorTitles))
             }
@@ -2201,10 +2217,10 @@ final class EventDetailControllerNode: ASDisplayNode {
 
     /// Текст адреса в preview: street → formatted → имя города (preview без координат).
     static func previewAddressDisplayText(request: CreateEventPreview) -> String? {
-        if let street = request.address.street?.trimmingCharacters(in: .whitespacesAndNewlines), !street.isEmpty {
+        if let street = request.address?.street?.trimmingCharacters(in: .whitespacesAndNewlines), !street.isEmpty {
             return street
         }
-        if let formatted = request.address.formatted?.trimmingCharacters(in: .whitespacesAndNewlines), !formatted.isEmpty {
+        if let formatted = request.address?.formatted?.trimmingCharacters(in: .whitespacesAndNewlines), !formatted.isEmpty {
             return formatted
         }
         if let city = request.cityName?.trimmingCharacters(in: .whitespacesAndNewlines), !city.isEmpty {
