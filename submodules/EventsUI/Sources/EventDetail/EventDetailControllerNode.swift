@@ -1656,16 +1656,7 @@ final class EventDetailControllerNode: ASDisplayNode {
 
         if let roles = attributes?.role {
             // «Все роли» (выбор мастер-пункта) показываем одним словом «Все».
-            let iosAllRoles = Set(DivoEventRoles.options.dropFirst().map { $0.id })
-            let androidAllRoles: Set<String> = ["model", "new_face", "fan"]
-            let roleIds = Set(roles)
-            let isAllRoles = !roleIds.isEmpty && (
-                iosAllRoles.isSubset(of: roleIds) || androidAllRoles.isSubset(of: roleIds)
-            )
-            let rolesTitles = isAllRoles
-                ? DivoStrings.debugAll
-                : roles.compactMap { DivoEventRoles.title(for: $0) }.joined(separator: ", ")
-            
+            let rolesTitles = DivoEventRoles.displayValue(roles)
             if !rolesTitles.isEmpty {
                 items.append(.init(title: DivoStrings.debugRole, value: rolesTitles))
             }
@@ -2034,8 +2025,7 @@ final class EventDetailControllerNode: ASDisplayNode {
         // Параметры
         var attrs: [AppearanceAttribute] = []
         if let roles = data.request.role {
-            let rolesTitles = roles.compactMap { DivoEventRoles.title(for: $0) }.joined(separator: ", ")
-            
+            let rolesTitles = DivoEventRoles.displayValue(roles)
             if !rolesTitles.isEmpty {
                 attrs.append(.init(title: DivoStrings.debugRole, value: rolesTitles))
             }
