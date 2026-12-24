@@ -2537,8 +2537,12 @@ final class CreateEventNode: ASDisplayNode {
         eventAddressTextField.textField.text = Self.flatAddressText(from: detail.address)
 
         whoCanApplyIds = detail.modelAttributes?.role
-        whoCanApplyTitles = whoCanApplyIds?.compactMap { id in
-            roleOptions.first(where: { $0.id == id })?.title
+        if let ids = whoCanApplyIds, DivoEventRoles.isAllSelection(ids) {
+            whoCanApplyTitles = [DivoStrings.feedSearchAllRoles]
+        } else {
+            whoCanApplyTitles = whoCanApplyIds?.compactMap { id in
+                roleOptions.first(where: { $0.id == id })?.title
+            }
         }
         
         maxParticipants = detail.maxAttendees

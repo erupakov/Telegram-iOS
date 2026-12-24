@@ -77,9 +77,28 @@ enum DivoEventRoles {
         return result
     }
 
-    /// Подписи ролей для показа в параметрах/чек-листе.
+    /// Все конкретные опции пикера (без мастер-пункта «all»).
+    private static var allSelectionIds: Set<String> {
+        Set(options.dropFirst().map { $0.id })
+    }
+
+    /// Набор ролей, которым Android сворачивает «Все роли» (model + fan + new_face).
+    private static let androidAllRoleIds: Set<String> = ["model", "new_face", "fan"]
+
+    /// Полный набор ролей («Все» в пикере) — с учётом наборов iOS и Android.
+    static func isAllSelection(_ ids: [String]) -> Bool {
+        let selected = Set(ids)
+        if selected.contains("all") { return true }
+        if selected.isEmpty { return false }
+        return allSelectionIds.isSubset(of: selected) || androidAllRoleIds.isSubset(of: selected)
+    }
+
+    /// Подписи ролей для показа в параметрах/чек-листе; полный набор — одним словом «Все».
     static func displayValue(_ ids: [String]) -> String {
-        ids.map { title(for: $0) ?? $0 }.joined(separator: ", ")
+        if isAllSelection(ids) {
+            return DivoStrings.debugAll
+        }
+        return ids.map { title(for: $0) ?? $0 }.joined(separator: ", ")
     }
 
     /// Совпадение требований события с ролью/подролью пользователя.
