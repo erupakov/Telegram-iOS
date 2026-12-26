@@ -102,11 +102,16 @@ definitions:
         echo "DIVO_BUILD_NUMBER=$NEXT" >> "$CM_ENV"
 
     - &collect_ipa
-      name: Collect IPA
+      name: Collect IPA и dSYM
       script: |
         mkdir -p "$CM_BUILD_DIR/artifacts"
-        cp -L bazel-bin/Telegram/Telegram.ipa \
-          "$CM_BUILD_DIR/artifacts/DIVO-${DIVO_ENV_NAME}-${DIVO_APP_VERSION}-${DIVO_BUILD_NUMBER}.ipa"
+        BASENAME="DIVO-${DIVO_ENV_NAME}-${DIVO_APP_VERSION}-${DIVO_BUILD_NUMBER}"
+        cp -L bazel-bin/Telegram/Telegram.ipa "$CM_BUILD_DIR/artifacts/$BASENAME.ipa"
+        if ! ls -d bazel-bin/Telegram/*.dSYM >/dev/null 2>&1; then
+          echo "error: dSYM не найдены в bazel-bin/Telegram (сборка должна идти с --apple_generate_dsym)" >&2
+          exit 1
+        fi
+        (cd bazel-bin/Telegram && zip -qry "$CM_BUILD_DIR/artifacts/$BASENAME.dSYM.zip" *.dSYM)
         ls -la "$CM_BUILD_DIR/artifacts"
 
   publishing: &publishing
@@ -143,12 +148,14 @@ workflows:
             --define=buildNumber="$DIVO_BUILD_NUMBER" \
             --define=telegramVersion="$DIVO_APP_VERSION" \
             --//Telegram:disableExtensions=true \
+            --apple_generate_dsym \
             --disk_cache="$HOME/bazel-disk-cache" \
             --repository_cache="$HOME/bazel-repository-cache" \
             --verbose_failures
       - *collect_ipa
     artifacts:
       - artifacts/*.ipa
+      - artifacts/*.dSYM.zip
     publishing:
       <<: *publishing
 
@@ -178,11 +185,13 @@ workflows:
             --define=telegramVersion="$DIVO_APP_VERSION" \
             --define=divoEnv=prod \
             --//Telegram:disableExtensions=true \
+            --apple_generate_dsym \
             --disk_cache="$HOME/bazel-disk-cache" \
             --repository_cache="$HOME/bazel-repository-cache" \
             --verbose_failures
       - *collect_ipa
     artifacts:
       - artifacts/*.ipa
+      - artifacts/*.dSYM.zip
     publishing:
       <<: *publishing
