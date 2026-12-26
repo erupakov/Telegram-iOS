@@ -2240,12 +2240,20 @@ final class EventDetailControllerNode: ASDisplayNode {
     private let snackbar = DivoSnackbar()
 
     func showSnackbar(message: String, style: SnackbarStyle, retryAction: (() -> Void)? = nil, persistent: Bool = false) {
+        // editPreviewButton есть только в preview-режиме (setupPreviewBottomBar); в обычном
+        // экране события привязка к нему роняет Auto Layout, поэтому там — safe area.
+        let bottomAnchor: NSLayoutYAxisAnchor
+        if isPreviewMode && editPreviewButton.superview != nil {
+            bottomAnchor = editPreviewButton.topAnchor
+        } else {
+            bottomAnchor = self.view.safeAreaLayoutGuide.bottomAnchor
+        }
         snackbar.show(
             in: self.view,
             message: message,
             style: style,
             bottomInset: DivoDesignTokens.Spacing.m,
-            bottomAnchor: editPreviewButton.topAnchor,
+            bottomAnchor: bottomAnchor,
             retryTitle: retryAction != nil ? DivoStrings.retry : nil,
             retryAction: retryAction,
             persistent: persistent
