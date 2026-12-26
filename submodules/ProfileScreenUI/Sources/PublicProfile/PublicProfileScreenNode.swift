@@ -1211,6 +1211,7 @@ final class PublicProfileScreenNode: ASDisplayNode {
         }
         
         updateSegmentedBarPosition()
+        applyHeaderImageAlignment(headerImageView.image)
     }
     
     override func didLoad() {
@@ -3620,7 +3621,50 @@ final class PublicProfileScreenNode: ASDisplayNode {
     func updateBackgroundImage(_ image: UIImage?) {
         if let image = image {
             headerImageView.image = image
+            applyHeaderImageAlignment(image)
             updateOverlayContrast(for: image)
+        }
+    }
+
+    /// Обложка профиля: у моделей/талантов выравнивание по верхнему краю,
+    /// у агентств — по центру (как и у мероприятий).
+    private func applyHeaderImageAlignment(_ image: UIImage?) {
+        guard let image, let cgImage = image.cgImage else {
+            headerImageView.layer.contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+            return
+        }
+        guard modelRole != .agency else {
+            // Агентства: обычный центрированный .scaleAspectFill.
+            headerImageView.layer.contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+            return
+        }
+
+        let viewSize = headerImageView.bounds.size.width > 0 && headerImageView.bounds.size.height > 0
+            ? headerImageView.bounds.size
+            : {
+                guard let (layout, _) = self.containerLayout else { return .zero }
+                return CGSize(width: layout.size.width, height: layout.size.height * 0.5)
+            }()
+        let imageWidth = CGFloat(cgImage.width)
+        let imageHeight = CGFloat(cgImage.height)
+        guard viewSize.width > 0, viewSize.height > 0, imageWidth > 0, imageHeight > 0 else {
+            headerImageView.layer.contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+            return
+        }
+
+        let imageAspect = imageWidth / imageHeight
+        let viewAspect = viewSize.width / viewSize.height
+        if imageAspect < viewAspect {
+            // Портретное/вертикальное фото — берём верхнюю часть, низ обрезаем.
+            let cropHeight = imageAspect / viewAspect
+            headerImageView.layer.contentsRect = CGRect(x: 0, y: 0, width: 1, height: cropHeight)
+        } else if imageAspect > viewAspect {
+            // Широкое фото — заполняем по высоте, обрезаем бока по центру.
+            let cropWidth = viewAspect / imageAspect
+            let x = (1.0 - cropWidth) / 2.0
+            headerImageView.layer.contentsRect = CGRect(x: x, y: 0, width: cropWidth, height: 1)
+        } else {
+            headerImageView.layer.contentsRect = CGRect(x: 0, y: 0, width: 1, height: 1)
         }
     }
 
@@ -3720,10 +3764,13 @@ final class PublicProfileScreenNode: ASDisplayNode {
             let placeholder = DivoImage.emptyBackgroundAgencyProfile
             if let photoURLString = detail.photo?.fullUrl, let photoURL = CDNURLHelper.convertToCDNURL(photoURLString) {
                 headerImageView.loadImage(from: photoURL, placeholder: placeholder) { [weak self] image in
-                    self?.updateOverlayContrast(for: image ?? placeholder)
+                    guard let self else { return }
+                    self.applyHeaderImageAlignment(self.headerImageView.image)
+                    self.updateOverlayContrast(for: image ?? placeholder)
                 }
             } else {
                 headerImageView.image = placeholder
+                applyHeaderImageAlignment(placeholder)
                 updateOverlayContrast(for: placeholder)
             }
 
@@ -3756,10 +3803,13 @@ final class PublicProfileScreenNode: ASDisplayNode {
             let placeholder = DivoImage.emptyBackgroundModelProfile
             if let photoURLString = detail.photo?.fullUrl, let photoURL = CDNURLHelper.convertToCDNURL(photoURLString) {
                 headerImageView.loadImage(from: photoURL, placeholder: placeholder) { [weak self] image in
-                    self?.updateOverlayContrast(for: image ?? placeholder)
+                    guard let self else { return }
+                    self.applyHeaderImageAlignment(self.headerImageView.image)
+                    self.updateOverlayContrast(for: image ?? placeholder)
                 }
             } else {
                 headerImageView.image = placeholder
+                applyHeaderImageAlignment(placeholder)
                 updateOverlayContrast(for: placeholder)
             }
 
